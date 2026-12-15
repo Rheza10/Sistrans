@@ -3,37 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Peta Interaktif TOD 3D — Terminal Purabaya</title>
+  <title>Analisis TOD 3D Kawasan Terminal Purabaya (Bungurasih)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-dark: #090d16;
-      --bg-panel: #111827;
-      --bg-card: #182234;
-      --bg-elevated: #1f2b42;
+      --bg-page: #0b1120;
+      --bg-section: #0f172a;
+      --bg-card: #162033;
+      --bg-card-alt: #1c2840;
       --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(56, 189, 248, 0.35);
+      --border-strong: rgba(56, 189, 248, 0.36);
       --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
       --text-muted: #94a3b8;
       --accent: #38bdf8;
-      --ok: #10b981;
-      --warn: #f59e0b;
-      --bad: #f43f5e;
-      --radius-lg: 14px;
-      --radius-md: 10px;
-      --radius-sm: 7px;
-      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      --accent-2: #34d399;
+      --warn: #fbbf24;
+      --bad: #fb7185;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --max-w: 1240px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html, body {
-      height: 100%;
+    html { scroll-behavior: smooth; }
+
+    body {
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-      background: var(--bg-dark);
+      background: var(--bg-page);
       color: var(--text-main);
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -42,50 +45,58 @@
       outline-offset: 2px;
     }
 
-    .app-shell {
-      min-height: 100vh;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    header.topbar {
-      height: 58px;
-      padding: 0 18px;
-      background: rgba(17, 24, 39, 0.94);
+    /* Navigasi atas bergaya showcase / laporan interaktif */
+    header.site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.9);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      height: 60px;
+      padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-shrink: 0;
-      z-index: 40;
+      gap: 14px;
     }
 
-    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; min-width: 0; }
 
-    .brand-badge {
-      width: 36px;
-      height: 36px;
+    .brand-mark {
+      width: 34px;
+      height: 34px;
       border-radius: 9px;
-      background: linear-gradient(135deg, #0284c7, #003876);
+      background: linear-gradient(135deg, #0284c7, #0f766e);
       border: 1px solid rgba(125, 211, 252, 0.35);
       display: grid;
       place-items: center;
       font-weight: 800;
       font-size: 12px;
-      letter-spacing: 0.04em;
-      color: #ffffff;
       flex-shrink: 0;
     }
 
-    .brand-text { min-width: 0; }
-    .brand-title { font-size: 14px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .brand-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .nav-link {
+      color: var(--text-sub);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-link:hover { background: var(--bg-card); color: #ffffff; }
 
     .btn {
       display: inline-flex;
@@ -95,59 +106,184 @@
       color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 7px 11px;
+      padding: 7px 12px;
       font-family: inherit;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
-      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .btn:hover { background: var(--bg-elevated); border-color: var(--border-strong); }
-
+    .btn:hover { background: var(--bg-card-alt); border-color: var(--border-strong); }
     .btn-primary {
       background: linear-gradient(135deg, #0284c7, #0369a1);
-      border-color: rgba(125, 211, 252, 0.4);
+      border-color: rgba(125, 211, 252, 0.45);
       color: #ffffff;
     }
 
-    .btn-primary:hover { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
+    .container { max-width: var(--max-w); margin: 0 auto; padding: 0 20px; }
 
-    .workspace {
-      flex: 1;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 410px;
-      min-height: 0;
-      position: relative;
+    section.page-section { padding: 40px 0; border-bottom: 1px solid var(--border); }
+
+    .section-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
     }
 
-    .map-stage {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      background: #0f172a;
+    .section-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .section-lead { font-size: 14px; color: var(--text-sub); max-width: 78ch; margin-bottom: 22px; }
+
+    /* Bagian Pendahuluan */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .hero-card {
+      background: linear-gradient(145deg, rgba(22, 32, 51, 0.96), rgba(15, 23, 42, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .hero-card h1 { font-size: 28px; line-height: 1.22; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; }
+    .hero-card p { font-size: 14px; color: var(--text-sub); margin-bottom: 14px; }
+
+    .hero-cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+
+    .outcome-stack { display: flex; flex-direction: column; gap: 12px; }
+
+    .outcome-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .outcome-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    .outcome-title { font-size: 13px; font-weight: 700; color: var(--text-sub); }
+    .outcome-score { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .outcome-desc { font-size: 12.5px; color: var(--text-muted); }
+
+    /* Ringkasan Data & Alur Analisis */
+    .three-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .info-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; color: #ffffff; }
+    .info-card p { font-size: 13px; color: var(--text-sub); margin-bottom: 10px; }
+
+    ul.clean-list { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--text-sub); }
+    ul.clean-list li::before { content: "• "; color: var(--accent); font-weight: 700; }
+
+    .formula-inline {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      color: #bae6fd;
+      display: block;
+      margin-top: 8px;
+    }
+
+    /* Explorer Peta & Hasil Analisis (seperti tangkapan layar yang dikirim) */
+    .explorer-shell {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
       overflow: hidden;
     }
 
-    #qgisMapFrame {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-      background: #e2e8f0;
+    .explorer-toolbar {
+      padding: 12px 16px;
+      background: rgba(11, 17, 32, 0.72);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    .map-status-pill {
+    .mode-switch { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .mode-btn {
+      background: var(--bg-card);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background: rgba(56, 189, 248, 0.16);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) 410px;
+      min-height: 580px;
+    }
+
+    .map-pane { position: relative; min-height: 520px; background: #0f172a; }
+
+    #qgisMapFrame, #google3dFrame {
+      width: 100%;
+      height: 100%;
+      min-height: 520px;
+      border: 0;
+      display: block;
+    }
+
+    #google3dFrame { display: none; }
+
+    .map-pill {
       position: absolute;
       top: 12px;
       left: 12px;
-      z-index: 15;
-      background: rgba(15, 23, 42, 0.92);
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.9);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(148, 163, 184, 0.25);
-      color: #e2e8f0;
-      padding: 6px 12px;
+      color: #f8fafc;
+      padding: 6px 11px;
       border-radius: 999px;
       font-size: 11.5px;
       font-weight: 500;
@@ -157,79 +293,50 @@
       pointer-events: none;
     }
 
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--ok);
-      box-shadow: 0 0 8px var(--ok);
-    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); }
+    .dot.warn { background: var(--warn); }
 
-    .status-dot.warn {
-      background: var(--warn);
-      box-shadow: 0 0 8px var(--warn);
-    }
-
-    .map-fallback {
+    .fallback-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(9, 13, 22, 0.94);
-      backdrop-filter: blur(6px);
+      background: rgba(11, 17, 32, 0.94);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 25;
-      overflow-y: auto;
+      z-index: 20;
     }
 
-    .map-fallback.visible { display: flex; }
+    .fallback-overlay.visible { display: flex; }
 
-    .fallback-box {
-      max-width: 520px;
+    .fallback-card {
+      max-width: 480px;
       width: 100%;
-      background: var(--bg-panel);
+      background: var(--bg-section);
       border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: var(--shadow);
+      border-radius: var(--radius-md);
+      padding: 18px;
     }
 
-    .fallback-box h2 { font-size: 16px; margin-bottom: 8px; color: #ffffff; }
-    .fallback-box p { font-size: 12.5px; color: var(--text-muted); line-height: 1.55; margin-bottom: 12px; }
-    .fallback-box code {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
-      background: var(--bg-dark);
-      color: var(--accent);
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
+    .fallback-card h3 { font-size: 15px; margin-bottom: 6px; }
+    .fallback-card p { font-size: 12.5px; color: var(--text-muted); margin-bottom: 10px; }
 
-    .path-tester {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    aside.inspector {
-      background: var(--bg-panel);
+    .inspector-pane {
+      background: var(--bg-section);
       border-left: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      min-height: 0;
-      overflow: hidden;
+      max-height: 660px;
     }
 
-    .panel-tabs {
+    .inspector-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       border-bottom: 1px solid var(--border);
-      background: rgba(9, 13, 22, 0.55);
-      flex-shrink: 0;
+      background: rgba(11, 17, 32, 0.55);
     }
 
-    .panel-tab {
+    .inspector-tab {
       background: transparent;
       border: 0;
       border-bottom: 2px solid transparent;
@@ -237,395 +344,504 @@
       font-family: inherit;
       font-size: 12px;
       font-weight: 700;
-      padding: 12px 8px;
+      padding: 11px 8px;
       cursor: pointer;
     }
 
-    .panel-tab:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.03); }
-    .panel-tab[aria-selected="true"] {
+    .inspector-tab[aria-selected="true"] {
       color: var(--accent);
       border-bottom-color: var(--accent);
       background: rgba(56, 189, 248, 0.07);
     }
 
-    .panel-scroll {
+    .inspector-body {
       flex: 1;
       overflow-y: auto;
-      padding: 15px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
-    .tab-view[hidden] { display: none; }
+    .tab-panel[hidden] { display: none; }
 
-    .guide-banner {
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: var(--radius-md);
-      padding: 11px 12px;
-      margin-bottom: 12px;
-      font-size: 12px;
-      line-height: 1.5;
-      color: #e2e8f0;
-    }
+    .mini-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mini-kpi { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; }
+    .mini-kpi .lbl { font-size: 10px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+    .mini-kpi .val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+    .mini-kpi .sub { font-size: 11px; color: var(--text-muted); }
 
-    .guide-banner strong { color: var(--accent); }
+    .panel-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; }
+    .panel-kicker { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 700; }
+    .panel-title { font-size: 14.5px; font-weight: 700; margin: 3px 0 6px; }
+    .panel-note { font-size: 12px; color: var(--text-sub); margin-bottom: 8px; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
-
-    .kpi-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 11px 12px;
-    }
-
-    .kpi-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700; }
-    .kpi-val { font-size: 18px; font-weight: 800; margin-top: 3px; color: #ffffff; }
-    .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 13px;
-    }
-
-    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-    .card-kicker { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 700; }
-    .card-title { font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 6px; }
-    .card-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 10px; }
-
-    .pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid transparent; }
-    .pill-bad { background: rgba(244, 63, 94, 0.16); color: #fda4af; border-color: rgba(244, 63, 94, 0.45); }
-    .pill-mid { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
-
-    .quick-zones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-
+    .zone-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .zone-btn {
-      background: var(--bg-elevated);
+      background: var(--bg-card-alt);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 9px 10px;
+      padding: 8px 10px;
       text-align: left;
       color: var(--text-main);
       cursor: pointer;
       font-family: inherit;
     }
+    .zone-btn:hover, .zone-btn.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+    .zone-btn strong { display: block; font-size: 12px; }
+    .zone-btn span { display: block; font-size: 11px; color: var(--text-muted); }
 
-    .zone-btn:hover, .zone-btn.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
-    .zone-btn strong { display: block; font-size: 12px; font-weight: 700; }
-    .zone-btn span { display: block; font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-
-    .field-label { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
-
-    select.control-select, input.control-input {
+    select.ctrl, input.ctrl {
       width: 100%;
-      background: var(--bg-dark);
+      background: var(--bg-page);
       color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 8px 10px;
+      padding: 7px 10px;
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
     }
 
-    table.kv-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    table.kv-table tr:not(:last-child) td { border-bottom: 1px solid rgba(148, 163, 184, 0.1); }
-    table.kv-table td { padding: 6.5px 2px; vertical-align: top; }
-    table.kv-table td:first-child { color: var(--text-muted); padding-right: 10px; }
-    table.kv-table td:last-child { text-align: right; font-weight: 600; color: #f1f5f9; font-variant-numeric: tabular-nums; }
+    .pill { display: inline-flex; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill-mid { background: rgba(251, 191, 36, 0.16); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.4); }
+    .pill-bad { background: rgba(251, 113, 133, 0.16); color: #fecdd3; border: 1px solid rgba(251, 113, 133, 0.4); }
 
-    .raw-popup-box {
-      margin-top: 10px;
-      padding: 9px 10px;
-      background: var(--bg-dark);
-      border: 1px dashed rgba(148, 163, 184, 0.28);
+    table.attr-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.attr-table tr:not(:last-child) td { border-bottom: 1px solid rgba(148, 163, 184, 0.1); }
+    table.attr-table td { padding: 6px 2px; vertical-align: top; }
+    table.attr-table td:first-child { color: var(--text-muted); padding-right: 8px; }
+    table.attr-table td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .popup-log {
+      margin-top: 9px;
+      padding: 8px 10px;
+      background: var(--bg-page);
+      border: 1px dashed rgba(148, 163, 184, 0.3);
       border-radius: var(--radius-sm);
       font-family: "JetBrains Mono", monospace;
       font-size: 11px;
       color: #cbd5e1;
       white-space: pre-wrap;
-      word-break: break-word;
       display: none;
     }
+    .popup-log.visible { display: block; }
 
-    .raw-popup-box.visible { display: block; }
-
-    .road-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; max-height: 340px; overflow-y: auto; padding-right: 2px; }
-
-    .road-item {
+    .road-items { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; max-height: 300px; overflow-y: auto; }
+    .road-btn {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: var(--bg-dark);
+      width: 100%;
+      background: var(--bg-page);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 8px 10px;
-      cursor: pointer;
-      text-align: left;
-      width: 100%;
       color: var(--text-main);
       font-family: inherit;
+      text-align: left;
+      cursor: pointer;
     }
+    .road-btn:hover, .road-btn.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.1); }
+    .road-btn .r-name { font-size: 12px; font-weight: 600; }
+    .road-btn .r-meta { font-size: 11px; color: var(--text-muted); }
+    .road-btn .r-score { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-    .road-item:hover, .road-item.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
-    .road-item-name { font-size: 12px; font-weight: 600; }
-    .road-item-meta { font-size: 11px; color: var(--text-muted); }
-    .road-item-score { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    /* Tabel Hasil Laporan & Rekomendasi */
+    .table-wrap { overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); }
+    table.report-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.report-table th, table.report-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.12); }
+    table.report-table th { background: rgba(11, 17, 32, 0.65); color: var(--text-sub); font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+    table.report-table td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 
-    .bar-row { margin-bottom: 9px; }
-    .bar-meta { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 3px; }
-    .bar-track { height: 7px; background: var(--bg-dark); border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); border-radius: 999px; }
-    .bar-fill.alt { background: linear-gradient(90deg, #059669, #34d399); }
+    footer.site-footer { padding: 24px 0; text-align: center; font-size: 12px; color: var(--text-muted); }
 
-    .formula-code {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
-      background: var(--bg-dark);
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      color: #bae6fd;
-      margin-top: 6px;
-      display: block;
-    }
-
-    .legend-note {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      line-height: 1.5;
-      margin-top: 8px;
-    }
-
-    @media (max-width: 960px) {
-      .app-shell { height: auto; min-height: 100vh; overflow: visible; }
-      .workspace { grid-template-columns: 1fr; height: auto; }
-      .map-stage { height: 62vh; min-height: 380px; }
-      aside.inspector { border-left: 0; border-top: 1px solid var(--border); overflow: visible; }
-      .panel-scroll { overflow: visible; }
+    @media (max-width: 980px) {
+      .hero-grid, .three-col, .explorer-grid { grid-template-columns: 1fr; }
+      .inspector-pane { border-left: 0; border-top: 1px solid var(--border); max-height: none; }
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-badge" aria-hidden="true">TOD</div>
-        <div class="brand-text">
-          <div class="brand-title">Peta Interaktif TOD 3D — Terminal Purabaya</div>
-          <div class="brand-sub">Bungurasih (Waru, Sidoarjo &amp; Gayungan, Surabaya) • Mudah Dibaca</div>
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="#pendahuluan" class="brand">
+        <div class="brand-mark" aria-hidden="true">TOD</div>
+        <div>
+          <div class="brand-title">TOD 3D Terminal Purabaya</div>
+          <div class="brand-sub">Bungurasih (Waru, Sidoarjo &amp; Gayungan, Surabaya)</div>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi bagian">
+        <a href="#pendahuluan" class="nav-link">Pendahuluan</a>
+        <a href="#data-metode" class="nav-link">Data &amp; Analisis</a>
+        <a href="#peta-interaktif" class="nav-link">Peta &amp; Atribut</a>
+        <a href="#hasil-laporan" class="nav-link">Hasil Akhir</a>
+      </nav>
+
+      <a id="fullMapLink" href="./qgis2web_2026_12_16-02_30_04_257978/index.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+        <span>Peta Penuh</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. PENDAHULUAN -->
+    <section id="pendahuluan" class="page-section">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-card">
+            <div>
+              <div class="hero-badge">Pendahuluan • Transit-Oriented Development (TOD)</div>
+              <h1>Kesiapan Kawasan TOD 3D di Sekitar Terminal Purabaya</h1>
+              <p>
+                Halaman ini menyajikan ringkasan analisis kesesuaian <strong>Transit-Oriented Development (TOD)</strong> berbasis pendekatan 3D di sekitar <strong>Terminal Purabaya (Bungurasih)</strong> yang berada di perbatasan Kecamatan Waru (Kabupaten Sidoarjo) dan Kecamatan Gayungan (Kota Surabaya).
+              </p>
+              <p>
+                Tujuannya agar pembaca umum, rekan diskusi, maupun tim perencana dapat memahami secara cepat: <strong>data apa yang dipakai</strong>, <strong>bagaimana proses penilaiannya</strong>, serta <strong>bagaimana tingkat kesiapan kawasan dan jalur pejalan kaki</strong> pada radius berjalan kaki <strong>0–400 m</strong> (zona primer) dan <strong>400–800 m</strong> (zona sekunder).
+              </p>
+            </div>
+            <div class="hero-cta-row">
+              <a href="#peta-interaktif" class="btn btn-primary">Buka Peta &amp; Pembaca Atribut</a>
+              <a href="#hasil-laporan" class="btn">Lihat Kesimpulan Laporan</a>
+            </div>
+          </div>
+
+          <div class="outcome-stack">
+            <div class="outcome-box">
+              <div class="outcome-top">
+                <span class="outcome-title">Hasil Akhir • Zona Primer (0–400 m)</span>
+                <span class="outcome-score" style="color:#fde68a;">51% (0,51)</span>
+              </div>
+              <div class="outcome-desc">
+                Kategori <strong>Sedang</strong> (luas 494.379,1 m²). Dukungan simpul angkutan dan keberagaman lahan (LUM 0,6499) lebih dekat ke pusat terminal, namun kepadatan dan fasilitas jalan kaki masih perlu peningkatan.
+              </div>
+            </div>
+
+            <div class="outcome-box">
+              <div class="outcome-top">
+                <span class="outcome-title">Hasil Akhir • Zona Sekunder (400–800 m)</span>
+                <span class="outcome-score" style="color:#fecdd3;">47% (0,47)</span>
+              </div>
+              <div class="outcome-desc">
+                Kategori <strong>Rendah</strong> (luas 1.977.516,4 m²). Skor kepadatan (0,19) lebih rendah dan kenyamanan berjalan kaki pada ruas penyangga masih memerlukan pembenahan jalur serta aksesibilitas.
+              </div>
+            </div>
+
+            <div class="outcome-box">
+              <div class="outcome-top">
+                <span class="outcome-title">Ringkasan Walkability (20 Ruas Jalan)</span>
+                <span class="outcome-score" style="color:#38bdf8;">34,70</span>
+              </div>
+              <div class="outcome-desc">
+                Dari 20 ruas jalan yang dinilai, <strong>1 ruas (Bungurasih Timur, skor 53,00)</strong> masuk kategori <em>Waiting to Walk</em> dan <strong>19 ruas</strong> masih tergolong <em>Not Walkable</em>.
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div class="topbar-actions">
-        <button type="button" class="btn" onclick="reloadMap()">Muat Ulang</button>
-        <a id="fullMapLink" class="btn btn-primary" href="./qgis2web_2026_12_16-02_30_04_257978/index.html" target="_blank" rel="noopener noreferrer">
-          <span>Layar Penuh</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-      </div>
-    </header>
+    <!-- 2. DATA & ALUR ANALISIS -->
+    <section id="data-metode" class="page-section" style="background: var(--bg-section);">
+      <div class="container">
+        <div class="section-kicker">Data &amp; Metodologi</div>
+        <h2 class="section-title">Data yang Digunakan &amp; Cara Membaca Analisis</h2>
+        <p class="section-lead">
+          Evaluasi kawasan TOD disusun melalui tiga komponen utama agar dimensi ruang, sebaran kepadatan bangunan/populasi, dan kenyamanan berjalan kaki terbaca terukur.
+        </p>
 
-    <main class="workspace">
-      <section class="map-stage" aria-label="Peta Interaktif QGIS2Web">
-        <div class="map-status-pill" id="mapStatusPill" role="status" aria-live="polite">
-          <span class="status-dot" id="statusDot" aria-hidden="true"></span>
-          <span id="mapStatusText">Memeriksa lokasi file peta QGIS2Web...</span>
-        </div>
-
-        <iframe
-          id="qgisMapFrame"
-          name="qgisMapFrame"
-          src=""
-          title="Peta Interaktif Analisis TOD 3D Kawasan Terminal Purabaya (QGIS2Web)"
-          allow="geolocation"
-        ></iframe>
-
-        <div class="map-fallback" id="mapFallback" role="alert">
-          <div class="fallback-box">
-            <h2>File Peta QGIS2Web Tidak Ditemukan di Path Bawaan (404)</h2>
+        <div class="three-col">
+          <div class="info-card">
+            <h3>1. Density (Kepadatan Dasimetrik)</h3>
             <p>
-              Nama folder di GitHub mungkin berbeda atau berada di subfolder lain. Masukkan path file <code>index.html</code> peta di bawah lalu klik <strong>Coba Path</strong>:
+              Mengukur intensitas kepadatan penduduk berbasis sebaran piksel bangunan pada sistem koordinat terproyeksi <strong>EPSG:32749</strong> menggunakan data kependudukan/bangunan (GHSL).
             </p>
-            <div class="path-tester">
-              <input
-                type="text"
-                id="customMapPathInput"
-                class="control-input"
-                value="./qgis2web_2026_12_16-02_30_04_257978/index.html"
-                aria-label="Path file index.html peta QGIS2Web"
-              />
-              <button type="button" class="btn btn-primary" onclick="tryCustomMapPath()">Coba Path</button>
-            </div>
-            <p style="margin-bottom:0;">
-              <strong>Tips:</strong> pastikan path menunjuk ke file <code>index.html</code> yang berada di dalam folder hasil ekspor <code>qgis2web</code>.
+            <ul class="clean-list">
+              <li>Primer (0–400 m): 57 piksel, rata-rata 0,531 (maks 1,416)</li>
+              <li>Sekunder (400–800 m): 158 piksel, rata-rata 0,612 (maks 3,210)</li>
+              <li>Skor komponen Density: 0,37 (400 m) dan 0,19 (800 m)</li>
+            </ul>
+            <code class="formula-inline">Pi = Ps × (Bi / Bs)</code>
+          </div>
+
+          <div class="info-card">
+            <h3>2. Diversity (Keberagaman Fungsi Lahan)</h3>
+            <p>
+              Menilai variasi penggunaan lahan (<em>Land Use Mix</em> / entropi) di sekitar kawasan transit; campuran fungsi yang lebih seimbang mendorong aktivitas berjalan kaki sepanjang hari.
             </p>
+            <ul class="clean-list">
+              <li>Primer (0–400 m): LUM 0,6499 (skor 0,64; k = 6)</li>
+              <li>Sekunder (400–800 m): LUM 0,7068 (skor 0,70; k = 5)</li>
+              <li>Didominasi permukiman (61,2% / 55,9%) dan industri/transportasi</li>
+            </ul>
+            <code class="formula-inline">LUM = -[Pi × ln(Pi)] / ln(k)</code>
+          </div>
+
+          <div class="info-card">
+            <h3>3. Design (Walkability Index 20 Ruas)</h3>
+            <p>
+              Menilai kelayakan jalur pejalan kaki pada 20 ruas jalan di sekitar kawasan berdasarkan enam subvariabel (<code>WI_1</code>–<code>WI_6</code>) sebelum digabungkan ke skor TOD.
+            </p>
+            <ul class="clean-list">
+              <li>WI_1–WI_6: kebersihan, permukaan, penyeberangan, fasilitas, hambatan, disabilitas</li>
+              <li>Rata-rata skor walkability 20 ruas: 34,70</li>
+              <li>Skor komponen Design: 0,50 (400 m) dan 0,52 (800 m)</li>
+            </ul>
+            <code class="formula-inline">Skor Akhir = Gabungan Density, Diversity &amp; Design</code>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <aside class="inspector" id="inspectorPanel" aria-label="Panel Informasi TOD 3D">
-        <div class="panel-tabs" role="tablist" aria-label="Mode informasi">
-          <button type="button" role="tab" id="tab-fitur" class="panel-tab" aria-selected="true" aria-controls="view-fitur" onclick="switchPanelTab('fitur')">
-            Ringkasan &amp; Zona
-          </button>
-          <button type="button" role="tab" id="tab-jalan" class="panel-tab" aria-selected="false" aria-controls="view-jalan" onclick="switchPanelTab('jalan')">
-            Jalan (20)
-          </button>
-          <button type="button" role="tab" id="tab-metrik" class="panel-tab" aria-selected="false" aria-controls="view-metrik" onclick="switchPanelTab('metrik')">
-            Penjelasan Indikator
-          </button>
-        </div>
+    <!-- 3. PETA INTERAKTIF (QGIS2WEB + GOOGLE MAPS/3D + PEMBACA ATRIBUT TABEL/LAPORAN) -->
+    <section id="peta-interaktif" class="page-section">
+      <div class="container">
+        <div class="section-kicker">Eksplorasi Spasial &amp; Atribut</div>
+        <h2 class="section-title">Peta Interaktif &amp; Pembaca Hasil Analisis</h2>
+        <p class="section-lead">
+          Beralihlah antara <strong>Peta QGIS2Web</strong> dan <strong>Peta Google (3D / Satelit / Peta)</strong>, klik fitur di peta atau pilih zona/jalan di panel kanan, dan muat file tabel/laporan (<code>.csv</code>, <code>.geojson</code>, <code>.json</code>, atau <code>.txt</code>) untuk membaca data atribut secara langsung.
+        </p>
 
-        <div class="panel-scroll">
-          <div id="view-fitur" class="tab-view" role="tabpanel" aria-labelledby="tab-fitur">
-            <div class="guide-banner">
-              <strong>Cara membaca cepat:</strong> Klik langsung fitur di peta atau pilih <strong>Radius 400 m</strong> / <strong>Radius 800 m</strong> di bawah untuk melihat arti skor kesiapan kawasan berorientasi transit (TOD) di sekitar Terminal Purabaya.
+        <div class="explorer-shell">
+          <div class="explorer-toolbar">
+            <div class="mode-switch" role="group" aria-label="Pilihan tampilan peta">
+              <button type="button" class="mode-btn" id="btnModeQgis" aria-pressed="true" onclick="switchMapMode('qgis')">
+                Peta QGIS2Web (Zona &amp; Jalan)
+              </button>
+              <button type="button" class="mode-btn" id="btnModeGoogle" aria-pressed="false" onclick="switchMapMode('google')">
+                Peta Google (Terminal Purabaya)
+              </button>
             </div>
 
-            <div class="kpi-grid" style="margin-bottom:12px;">
-              <div class="kpi-card">
-                <div class="kpi-label">Radius Inti (400 m)</div>
-                <div class="kpi-val" style="color:#fcd34d;">51%</div>
-                <div class="kpi-sub">Kesesuaian Sedang (0,51)</div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn" onclick="reloadActiveMap()">Muat Ulang</button>
+              <a href="https://www.google.com/maps/search/?api=1&query=Terminal+Purabaya+Bungurasih" target="_blank" rel="noopener noreferrer" class="btn">
+                Buka di Google Maps ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="explorer-grid">
+            <div class="map-pane">
+              <div class="map-pill" role="status" aria-live="polite">
+                <span class="dot" id="mapDot" aria-hidden="true"></span>
+                <span id="mapStatusLabel">Memuat peta QGIS2Web...</span>
               </div>
-              <div class="kpi-card">
-                <div class="kpi-label">Radius Penyangga (800 m)</div>
-                <div class="kpi-val" style="color:#fda4af;">47%</div>
-                <div class="kpi-sub">Kesesuaian Rendah (0,47)</div>
+
+              <iframe
+                id="qgisMapFrame"
+                name="qgisMapFrame"
+                src=""
+                title="Peta Interaktif QGIS2Web Terminal Purabaya"
+                allow="geolocation"
+              ></iframe>
+
+              <iframe
+                id="google3dFrame"
+                name="google3dFrame"
+                src="https://maps.google.com/maps?q=Terminal%20Purabaya%20Bungurasih%20Sidoarjo&t=k&z=16&ie=UTF8&iwloc=&output=embed"
+                title="Peta Satelit & Konteks Kawasan Terminal Purabaya di Google Maps"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+
+              <div class="fallback-overlay" id="mapFallbackBox" role="alert">
+                <div class="fallback-card">
+                  <h3>File Peta QGIS2Web Belum Ditemukan (404)</h3>
+                  <p>
+                    Masukkan path file <code>index.html</code> hasil ekspor QGIS2Web di repositori kamu lalu klik <strong>Coba Path</strong>:
+                  </p>
+                  <div style="display:flex; gap:8px; margin-bottom:8px;">
+                    <input type="text" id="customPathInput" class="ctrl" value="./qgis2web_2026_12_16-02_30_04_257978/index.html" aria-label="Path file index.html QGIS2Web" />
+                    <button type="button" class="btn btn-primary" onclick="applyCustomPath()">Coba Path</button>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div class="card" style="margin-bottom:12px;">
-              <div class="card-kicker">Pilih Zona atau Ruas Jalan</div>
-              <div class="quick-zones" style="margin-top:8px;">
-                <button type="button" class="zone-btn" id="btn-primer" onclick="selectZone('primer')">
-                  <strong>Zona Primer (0–400 m)</strong>
-                  <span>51% • Cukup siap (Sedang)</span>
+            <aside class="inspector-pane" aria-label="Panel hasil analisis dan atribut">
+              <div class="inspector-tabs" role="tablist">
+                <button type="button" role="tab" id="tabAtribut" class="inspector-tab" aria-selected="true" aria-controls="panelAtribut" onclick="switchInspectorTab('atribut')">
+                  Atribut &amp; Zona
                 </button>
-                <button type="button" class="zone-btn" id="btn-sekunder" onclick="selectZone('sekunder')">
-                  <strong>Zona Sekunder (400–800 m)</strong>
-                  <span>47% • Perlu benahi (Rendah)</span>
+                <button type="button" role="tab" id="tabJalan" class="inspector-tab" aria-selected="false" aria-controls="panelJalan" onclick="switchInspectorTab('jalan')">
+                  Jalan (20)
+                </button>
+                <button type="button" role="tab" id="tabLaporan" class="inspector-tab" aria-selected="false" aria-controls="panelLaporan" onclick="switchInspectorTab('laporan')">
+                  Baca Tabel/Laporan
                 </button>
               </div>
 
-              <label for="quickFeatureSelect" class="field-label">Pilih Tampilan Cepat</label>
-              <select id="quickFeatureSelect" class="control-select" onchange="handleQuickSelect(this.value)">
-                <option value="overview">Gambaran Umum Kawasan TOD</option>
-                <option value="zone:primer">Zona Primer (Radius 0–400 m)</option>
-                <option value="zone:sekunder">Zona Sekunder (Radius 400–800 m)</option>
-              </select>
-            </div>
+              <div class="inspector-body">
+                <!-- TAB 1: ATRIBUT & ZONA -->
+                <div id="panelAtribut" class="tab-panel" role="tabpanel" aria-labelledby="tabAtribut">
+                  <div class="mini-kpis" style="margin-bottom:10px;">
+                    <div class="mini-kpi">
+                      <div class="lbl">Radius 400 m</div>
+                      <div class="val" style="color:#fde68a;">51%</div>
+                      <div class="sub">Sedang (Skor 0,51)</div>
+                    </div>
+                    <div class="mini-kpi">
+                      <div class="lbl">Radius 800 m</div>
+                      <div class="val" style="color:#fecdd3;">47%</div>
+                      <div class="sub">Rendah (Skor 0,47)</div>
+                    </div>
+                  </div>
 
-            <div class="card" id="activeDetailCard" aria-live="polite">
-              <div class="card-header">
-                <span class="card-kicker" id="detailKicker">Gambaran Umum</span>
-                <span id="detailPillSlot"></span>
+                  <div class="panel-card" style="margin-bottom:10px;">
+                    <div class="panel-kicker">Pilih Zona atau Fitur</div>
+                    <div class="zone-pair" style="margin-top:7px;">
+                      <button type="button" class="zone-btn" id="btnZonePrimer" onclick="selectZone('primer')">
+                        <strong>Radius 400 m</strong>
+                        <span>Primer • 51% (Sedang)</span>
+                      </button>
+                      <button type="button" class="zone-btn" id="btnZoneSekunder" onclick="selectZone('sekunder')">
+                        <strong>Radius 800 m</strong>
+                        <span>Sekunder • 47% (Rendah)</span>
+                      </button>
+                    </div>
+                    <select id="featureSelector" class="ctrl" aria-label="Pilih zona atau ruas jalan" onchange="onSelectFeature(this.value)">
+                      <option value="overview">Ringkasan Keseluruhan TOD 3D</option>
+                      <option value="zone:primer">Zona Primer (0–400 m)</option>
+                      <option value="zone:sekunder">Zona Sekunder (400–800 m)</option>
+                    </select>
+                  </div>
+
+                  <div class="panel-card" id="detailCardBox" aria-live="polite">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                      <span class="panel-kicker" id="detailKicker">Ringkasan TOD 3D</span>
+                      <span id="detailBadge"></span>
+                    </div>
+                    <div class="panel-title" id="detailTitle">Terminal Purabaya (Bungurasih)</div>
+                    <p class="panel-note" id="detailDesc">
+                      Klik fitur pada peta QGIS2Web atau pilih zona/jalan di atas untuk melihat rincian nilai atribut tabel dan indikator analisis.
+                    </p>
+                    <table class="attr-table" id="detailAttrTable">
+                      <tbody>
+                        <tr><td>Skor Kesesuaian (400 m / 800 m)</td><td>0,51 (51%) / 0,47 (47%)</td></tr>
+                        <tr><td>Kategori Kesesuaian</td><td>Sedang / Rendah</td></tr>
+                        <tr><td>Density (400 m / 800 m)</td><td>0,37 / 0,19</td></tr>
+                        <tr><td>Design (400 m / 800 m)</td><td>0,50 / 0,52</td></tr>
+                        <tr><td>Diversity / LUM (400 m / 800 m)</td><td>0,64 (0,6499) / 0,70 (0,7068)</td></tr>
+                        <tr><td>Dasymetric Avg (Primer / Sekunder)</td><td>0,531 / 0,612</td></tr>
+                        <tr><td>Walkability Avg (20 Ruas)</td><td>34,70 (19 Not Walkable)</td></tr>
+                      </tbody>
+                    </table>
+                    <div class="popup-log" id="popupLogBox"></div>
+                  </div>
+                </div>
+
+                <!-- TAB 2: JALAN (20) -->
+                <div id="panelJalan" class="tab-panel" role="tabpanel" aria-labelledby="tabJalan" hidden>
+                  <div class="panel-card">
+                    <div class="panel-kicker">Walkability Index • 20 Ruas Jalan</div>
+                    <div style="display:grid; grid-template-columns:1fr auto; gap:6px; margin-top:7px;">
+                      <input type="search" id="roadFilterText" class="ctrl" placeholder="Cari nama jalan..." aria-label="Cari nama jalan" oninput="renderRoadButtons()" />
+                      <select id="roadFilterStatus" class="ctrl" style="width:auto;" aria-label="Filter status jalan" onchange="renderRoadButtons()">
+                        <option value="ALL">Semua</option>
+                        <option value="Waiting to Walk">Waiting</option>
+                        <option value="Not Walkable">Not Walkable</option>
+                      </select>
+                    </div>
+                    <div class="road-items" id="roadButtonsList"></div>
+                  </div>
+                </div>
+
+                <!-- TAB 3: PEMBACA TABEL / LAPORAN -->
+                <div id="panelLaporan" class="tab-panel" role="tabpanel" aria-labelledby="tabLaporan" hidden>
+                  <div class="panel-card">
+                    <div class="panel-kicker">Pembaca Tabel Atribut &amp; Laporan</div>
+                    <div class="panel-title">Muat atau Tempel Data Tabel / Laporan</div>
+                    <p class="panel-note">
+                      Unggah file <code>.csv</code>, <code>.geojson</code>, <code>.json</code>, atau <code>.txt</code> hasil ekspor tabel atribut QGIS/laporan, atau klik contoh data di bawah untuk menguji pembacaan otomatis.
+                    </p>
+                    <input type="file" id="reportFileInput" class="ctrl" accept=".csv,.json,.geojson,.txt" style="margin-bottom:8px;" onchange="handleReportFileUpload(event)" />
+                    <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
+                      <button type="button" class="btn" onclick="loadSampleCsvToReader()">Contoh Tabel CSV</button>
+                      <button type="button" class="btn" onclick="loadSampleReportToReader()">Contoh Ringkasan Laporan</button>
+                    </div>
+                    <textarea id="reportPasteArea" class="ctrl" rows="6" placeholder="Tempel isi tabel CSV atau teks ringkasan laporan di sini..." aria-label="Isi tabel atau teks laporan"></textarea>
+                    <button type="button" class="btn btn-primary" style="margin-top:8px; width:100%; justify-content:center;" onclick="parsePastedReport()">
+                      Baca &amp; Tampilkan Isi
+                    </button>
+                    <div id="parsedReportOutput" style="margin-top:10px; font-size:12px; color:var(--text-sub);"></div>
+                  </div>
+                </div>
               </div>
-              <div class="card-title" id="detailTitle">Terminal Purabaya (Bungurasih)</div>
-              <p class="card-desc" id="detailSummary">
-                Kawasan inti (0–400 m) berada pada kategori Sedang (51%), sedangkan area penyangga (400–800 m) berada pada kategori Rendah (47%) karena kepadatan dan kenyamanan berjalan kaki di sebagian ruas masih perlu ditingkatkan.
-              </p>
-              <table class="kv-table" id="detailTable">
-                <tbody>
-                  <tr><td>Skor Kesesuaian (400 m / 800 m)</td><td>0,51 (51%) / 0,47 (47%)</td></tr>
-                  <tr><td>Tingkat Kesiapan TOD</td><td>Sedang / Rendah</td></tr>
-                  <tr><td>Kepadatan / Density (400 m / 800 m)</td><td>0,37 / 0,19</td></tr>
-                  <tr><td>Rancangan &amp; Jalur / Design (400 m / 800 m)</td><td>0,50 / 0,52</td></tr>
-                  <tr><td>Keberagaman Lahan / LUM (400 m / 800 m)</td><td>0,64 (0,6499) / 0,70 (0,7068)</td></tr>
-                  <tr><td>Rata-rata Kepadatan Dasimetrik</td><td>0,531 / 0,612</td></tr>
-                  <tr><td>Rata-rata Walkability (20 Jalan)</td><td>34,70 (19 dari 20 Not Walkable)</td></tr>
-                </tbody>
-              </table>
-              <div class="raw-popup-box" id="rawPopupBox"></div>
-            </div>
-          </div>
-
-          <div id="view-jalan" class="tab-view" role="tabpanel" aria-labelledby="tab-jalan" hidden>
-            <div class="card">
-              <div class="card-kicker">Kenyamanan Pejalan Kaki • 20 Ruas Jalan</div>
-              <p class="card-desc" style="margin-top:4px;">
-                Klik salah satu jalan untuk melihat rincian nilai <code>WI_1</code>–<code>WI_6</code> (kebersihan, permukaan, penyeberangan, fasilitas, hambatan, dan akses disabilitas).
-              </p>
-              <div style="display:grid; grid-template-columns: 1fr auto; gap:7px;">
-                <input type="search" id="roadSearchInput" class="control-input" placeholder="Cari nama jalan..." aria-label="Cari nama segmen jalan" oninput="renderRoadList()" />
-                <select id="roadStatusFilter" class="control-select" style="width:auto;" aria-label="Filter status walkability" onchange="renderRoadList()">
-                  <option value="ALL">Semua</option>
-                  <option value="Waiting to Walk">Waiting</option>
-                  <option value="Not Walkable">Not Walkable</option>
-                </select>
-              </div>
-              <div class="road-list" id="roadListContainer"></div>
-            </div>
-          </div>
-
-          <div id="view-metrik" class="tab-view" role="tabpanel" aria-labelledby="tab-metrik" hidden>
-            <div class="card" style="margin-bottom:12px;">
-              <div class="card-kicker">Keberagaman Fungsi Lahan (LUM)</div>
-              <div class="card-title" style="margin-top:4px;">Komposisi Penggunaan Lahan</div>
-              <p class="card-desc">
-                Semakin bervariasi fungsi lahan (permukiman, perdagangan/jasa, fasilitas, ruang terbuka) dalam jarak jalan kaki, potensi aktivitas kawasan TOD semakin hidup.
-              </p>
-              <code class="formula-code">LUM = -[Pi × ln(Pi)] / ln(k)</code>
-
-              <div style="margin-top:11px;">
-                <div class="bar-row">
-                  <div class="bar-meta"><span>Permukiman (Primer / Sekunder)</span><span>61,2% / 55,9%</span></div>
-                  <div class="bar-track"><div class="bar-fill" style="width:61.2%;"></div></div>
-                </div>
-                <div class="bar-row">
-                  <div class="bar-meta"><span>Industri (Primer / Sekunder)</span><span>6,0% / 25,7%</span></div>
-                  <div class="bar-track"><div class="bar-fill alt" style="width:25.7%;"></div></div>
-                </div>
-                <div class="bar-row">
-                  <div class="bar-meta"><span>Transportasi (Primer / Sekunder)</span><span>18,8% / 0,0%</span></div>
-                  <div class="bar-track"><div class="bar-fill" style="width:18.8%;"></div></div>
-                </div>
-                <div class="bar-row">
-                  <div class="bar-meta"><span>Badan Jalan (Primer / Sekunder)</span><span>2,3% / 12,7%</span></div>
-                  <div class="bar-track"><div class="bar-fill alt" style="width:12.7%;"></div></div>
-                </div>
-                <div class="bar-row">
-                  <div class="bar-meta"><span>RTH (Primer / Sekunder)</span><span>10,3% / 3,9%</span></div>
-                  <div class="bar-track"><div class="bar-fill" style="width:10.3%;"></div></div>
-                </div>
-                <div class="bar-row" style="margin-bottom:0;">
-                  <div class="bar-meta"><span>Badan Air (Primer / Sekunder)</span><span>1,4% / 1,9%</span></div>
-                  <div class="bar-track"><div class="bar-fill alt" style="width:1.9%;"></div></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-kicker">Kepadatan Dasimetrik (GHSL)</div>
-              <div class="card-title" style="margin-top:4px;">Sebaran Kepadatan per Radius</div>
-              <p class="card-desc">
-                Menggambarkan sebaran kepadatan penduduk berdasarkan porsi bangunan (<code>Bi / Bs</code>) pada sistem koordinat EPSG:32749.
-              </p>
-              <code class="formula-code">Pi = Ps × (Bi / Bs)</code>
-              <table class="kv-table" style="margin-top:8px;">
-                <tbody>
-                  <tr><td>Zona Primer (0–400 m)</td><td>57 piksel • Avg 0,531 (Maks 1,416)</td></tr>
-                  <tr><td>Zona Sekunder (400–800 m)</td><td>158 piksel • Avg 0,612 (Maks 3,210)</td></tr>
-                  <tr><td>Luas Kesesuaian (400 m / 800 m)</td><td>494.379,1 m² / 1.977.516,4 m²</td></tr>
-                </tbody>
-              </table>
-              <div class="legend-note">
-                <strong>Catatan istilah:</strong> <em>Waiting to Walk</em> menunjukkan ruas yang mulai layak dilalui dengan penyesuaian ringan, sedangkan <em>Not Walkable</em> menandakan jalur pejalan kaki masih memiliki hambatan atau fasilitas yang belum memadai.
-              </div>
-            </div>
+            </aside>
           </div>
         </div>
-      </aside>
-    </main>
-  </div>
+      </div>
+    </section>
+
+    <!-- 4. HASIL AKHIR & REKOMENDASI -->
+    <section id="hasil-laporan" class="page-section" style="background: var(--bg-section);">
+      <div class="container">
+        <div class="section-kicker">Hasil Akhir &amp; Kesimpulan</div>
+        <h2 class="section-title">Rekapitulasi Angka Utama &amp; Implikasi Penataan</h2>
+        <p class="section-lead">
+          Ringkasan angka utama dari hasil analisis kawasan TOD 3D Terminal Purabaya untuk memudahkan penyampaian pada laporan atau presentasi.
+        </p>
+
+        <div class="table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Indikator / Zona</th>
+                <th style="text-align:right;">Zona Primer (0–400 m)</th>
+                <th style="text-align:right;">Zona Sekunder (400–800 m)</th>
+                <th>Makna Hasil Analisis</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Skor Kesesuaian TOD Akhir</strong></td>
+                <td class="num" style="color:#fde68a;">0,51 (51% • Sedang)</td>
+                <td class="num" style="color:#fecdd3;">0,47 (47% • Rendah)</td>
+                <td>Area inti 400 m lebih siap dibanding penyangga 800 m, namun keduanya belum mencapai kategori tinggi.</td>
+              </tr>
+              <tr>
+                <td><strong>Kepadatan (Density)</strong></td>
+                <td class="num">0,37</td>
+                <td class="num">0,19</td>
+                <td>Kepadatan terbangun/terdukung di radius 800 m lebih rendah sehingga intensitas aktivitas berpusat di dekat terminal.</td>
+              </tr>
+              <tr>
+                <td><strong>Rancangan &amp; Jalur (Design)</strong></td>
+                <td class="num">0,50</td>
+                <td class="num">0,52</td>
+                <td>Kualitas fisik jalur pejalan kaki dan konektivitas masih menjadi pekerjaan rumah utama di kedua zona.</td>
+              </tr>
+              <tr>
+                <td><strong>Keberagaman Lahan (LUM)</strong></td>
+                <td class="num">0,64 (0,6499; k = 6)</td>
+                <td class="num">0,70 (0,7068; k = 5)</td>
+                <td>Variasi fungsi lahan cukup beragam, dengan dominasi permukiman serta campuran industri/transportasi/badan jalan.</td>
+              </tr>
+              <tr>
+                <td><strong>Dasymetric (GHSL, EPSG:32749)</strong></td>
+                <td class="num">Avg 0,531 (57 piksel)</td>
+                <td class="num">Avg 0,612 (158 piksel)</td>
+                <td>Piksel kepadatan maksimum mencapai 1,416 (primer) dan 3,210 (sekunder) pada blok dengan intensitas bangunan lebih tinggi.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Analisis TOD 3D Kawasan Terminal Purabaya (Bungurasih — Waru, Sidoarjo &amp; Gayungan, Surabaya) • Peta QGIS2Web &amp; Konteks Spasial Google
+    </div>
+  </footer>
 
   <script>
-    const CANDIDATE_MAP_PATHS = [
+    const CANDIDATE_QGIS_PATHS = [
       "./qgis2web_2026_12_16-02_30_04_257978/index.html",
       "./qgis2web_2026_12_16-02_30_04_257978/qgis2web_2026_12_16-02_30_04_257978/index.html",
       "./qgis2web/index.html",
@@ -634,10 +850,10 @@
 
     const ZONES = {
       primer: {
-        kicker: "Zona Primer • Radius 0–400 m",
+        kicker: "Zona Primer • 0–400 m",
         title: "Area Inti TOD Terminal Purabaya",
-        summary: "Berada dalam jarak jalan kaki terdekat dari terminal (sekitar 5 menit). Skor kesesuaian 51% (Sedang) dengan dukungan akses transportasi dan keberagaman fungsi lahan yang lebih dekat ke pusat simpul.",
-        pill: { text: "51% • Sedang", cls: "pill-mid" },
+        desc: "Radius berjalan kaki sekitar 5 menit dari terminal. Skor kesesuaian 51% (Sedang) dengan luas 494.379,109 m².",
+        badge: { text: "51% • Sedang", cls: "pill-mid" },
         rows: [
           ["Luas Kawasan TOD", "494.379,109 m²"],
           ["Skor Akhir Kesesuaian", "0,51 (51% — Sedang)"],
@@ -649,10 +865,10 @@
         ]
       },
       sekunder: {
-        kicker: "Zona Sekunder • Radius 400–800 m",
+        kicker: "Zona Sekunder • 400–800 m",
         title: "Area Penyangga (Waru & Gayungan)",
-        summary: "Mencakup area penyangga lebih luas hingga sekitar 10 menit berjalan kaki. Skor kesesuaian 47% (Rendah) menunjukkan perlunya perbaikan jalur pejalan kaki dan konektivitas antar-blok.",
-        pill: { text: "47% • Rendah", cls: "pill-bad" },
+        desc: "Radius berjalan kaki sekitar 10 menit mencakup area penyangga seluas 1.977.516,430 m² dengan skor kesesuaian 47% (Rendah).",
+        badge: { text: "47% • Rendah", cls: "pill-bad" },
         rows: [
           ["Luas Kawasan TOD", "1.977.516,430 m²"],
           ["Skor Akhir Kesesuaian", "0,47 (47% — Rendah)"],
@@ -688,77 +904,100 @@
       { name: "Jalan Brigjend Katamso", wi1: 1, wi2: 1, wi3: 1, wi4: 1, wi5: 1, wi6: 1, avg: "1,00", score: "13,67", status: "Not Walkable", cls: "pill-bad" }
     ];
 
-    let activeMapPath = CANDIDATE_MAP_PATHS[0];
-    let selectedRoadIndex = null;
+    let activeMapMode = "qgis";
+    let activeQgisPath = CANDIDATE_QGIS_PATHS[0];
+    let selectedRoadIdx = null;
 
-    const mapFrame = document.getElementById("qgisMapFrame");
-    const statusText = document.getElementById("mapStatusText");
-    const statusDot = document.getElementById("statusDot");
-    const fallbackEl = document.getElementById("mapFallback");
+    const qgisFrame = document.getElementById("qgisMapFrame");
+    const googleFrame = document.getElementById("google3dFrame");
+    const mapStatusLabel = document.getElementById("mapStatusLabel");
+    const mapDot = document.getElementById("mapDot");
+    const mapFallbackBox = document.getElementById("mapFallbackBox");
     const fullMapLink = document.getElementById("fullMapLink");
 
-    async function resolveWorkingMapPath() {
+    async function initQgisMap() {
       if (window.location.protocol === "file:") {
-        setMapSource(CANDIDATE_MAP_PATHS[0]);
+        setQgisSrc(CANDIDATE_QGIS_PATHS[0]);
         return;
       }
 
-      for (const candidate of CANDIDATE_MAP_PATHS) {
+      for (const path of CANDIDATE_QGIS_PATHS) {
         try {
-          const resp = await fetch(candidate, { method: "GET", cache: "no-store" });
-          if (resp.ok) {
-            const text = await resp.text();
-            if (!text.includes("<title>404") && text.toLowerCase().includes("<html")) {
-              setMapSource(candidate);
-              const customInp = document.getElementById("customMapPathInput");
-              if (customInp) customInp.value = candidate;
+          const res = await fetch(path, { method: "GET", cache: "no-store" });
+          if (res.ok) {
+            const html = await res.text();
+            if (!html.includes("<title>404") && html.toLowerCase().includes("<html")) {
+              setQgisSrc(path);
+              document.getElementById("customPathInput").value = path;
               return;
             }
           }
         } catch (_) {}
       }
 
-      setMapSource(CANDIDATE_MAP_PATHS[0]);
-      statusText.textContent = "Peta belum ditemukan di path standar";
-      statusDot.classList.add("warn");
-      fallbackEl.classList.add("visible");
+      setQgisSrc(CANDIDATE_QGIS_PATHS[0]);
+      mapDot.classList.add("warn");
+      mapStatusLabel.textContent = "File peta QGIS2Web belum ditemukan di path standar";
+      mapFallbackBox.classList.add("visible");
     }
 
-    function setMapSource(url) {
-      activeMapPath = url;
+    function setQgisSrc(url) {
+      activeQgisPath = url;
       fullMapLink.href = url;
-      mapFrame.src = url;
-      statusText.textContent = `Memuat peta (${url})...`;
-      statusDot.classList.remove("warn");
+      qgisFrame.src = url;
+      mapDot.classList.remove("warn");
+      if (activeMapMode === "qgis") {
+        mapStatusLabel.textContent = `Memuat ${url}...`;
+      }
     }
 
-    function tryCustomMapPath() {
-      const val = (document.getElementById("customMapPathInput").value || "").trim();
+    function applyCustomPath() {
+      const val = (document.getElementById("customPathInput").value || "").trim();
       if (!val) return;
       const normalized = val.startsWith("./") || val.startsWith("/") || val.startsWith("http") ? val : `./${val}`;
-      fallbackEl.classList.remove("visible");
-      setMapSource(normalized);
+      mapFallbackBox.classList.remove("visible");
+      setQgisSrc(normalized);
     }
 
-    function reloadMap() {
-      setMapSource(activeMapPath);
+    function switchMapMode(mode) {
+      activeMapMode = mode;
+      const isQgis = mode === "qgis";
+      document.getElementById("btnModeQgis").setAttribute("aria-pressed", String(isQgis));
+      document.getElementById("btnModeGoogle").setAttribute("aria-pressed", String(!isQgis));
+      qgisFrame.style.display = isQgis ? "block" : "none";
+      googleFrame.style.display = isQgis ? "none" : "block";
+
+      if (isQgis) {
+        mapStatusLabel.textContent = "Peta QGIS2Web • Klik objek di peta atau pilih di panel kanan";
+      } else {
+        mapFallbackBox.classList.remove("visible");
+        mapDot.classList.remove("warn");
+        mapStatusLabel.textContent = "Peta Google (Satelit & Konteks Kawasan Terminal Purabaya)";
+      }
     }
 
-    mapFrame.addEventListener("load", () => {
+    function reloadActiveMap() {
+      if (activeMapMode === "qgis") {
+        setQgisSrc(activeQgisPath);
+      } else {
+        googleFrame.src = googleFrame.src;
+      }
+    }
+
+    qgisFrame.addEventListener("load", () => {
       try {
-        const doc = mapFrame.contentDocument;
+        const doc = qgisFrame.contentDocument;
         const bodyText = doc && doc.body ? doc.body.innerText.trim() : "";
-
         if (bodyText.startsWith("404") || bodyText.includes("File not found")) {
-          statusText.textContent = "404: Path file peta tidak ditemukan";
-          statusDot.classList.add("warn");
-          fallbackEl.classList.add("visible");
+          mapDot.classList.add("warn");
+          mapStatusLabel.textContent = "404: Path folder QGIS2Web tidak ditemukan";
+          mapFallbackBox.classList.add("visible");
           return;
         }
-
-        fallbackEl.classList.remove("visible");
-        statusDot.classList.remove("warn");
-        statusText.textContent = "Peta aktif • Klik objek di peta atau pilih di panel kanan";
+        mapFallbackBox.classList.remove("visible");
+        if (activeMapMode === "qgis") {
+          mapStatusLabel.textContent = "Peta QGIS2Web aktif • Klik objek di peta untuk baca atribut";
+        }
 
         if (doc) {
           doc.addEventListener("click", () => {
@@ -768,182 +1007,251 @@
               if (!popupText) return;
 
               const lower = popupText.toLowerCase();
-              const foundRoadIdx = ROADS.findIndex(r => lower.includes(r.name.toLowerCase()));
-              if (foundRoadIdx !== -1) {
-                selectRoad(foundRoadIdx, popupText);
-                switchPanelTab("fitur");
+              const roadIdx = ROADS.findIndex(r => lower.includes(r.name.toLowerCase()));
+              if (roadIdx !== -1) {
+                selectRoad(roadIdx, popupText);
+                switchInspectorTab("atribut");
                 return;
               }
-
               if (/ 400 /.test(popupText) && !/ 800 /.test(popupText)) {
                 selectZone("primer", popupText);
-                switchPanelTab("fitur");
+                switchInspectorTab("atribut");
                 return;
               }
-
               if (/ 800 /.test(popupText)) {
                 selectZone("sekunder", popupText);
-                switchPanelTab("fitur");
+                switchInspectorTab("atribut");
                 return;
               }
-
               showOverview(popupText);
-              switchPanelTab("fitur");
+              switchInspectorTab("atribut");
             }, 90);
           });
         }
       } catch (_) {
-        fallbackEl.classList.remove("visible");
-        statusText.textContent = "Peta dimuat";
+        mapFallbackBox.classList.remove("visible");
       }
     });
 
-    function populateSelectOptions() {
-      const sel = document.getElementById("quickFeatureSelect");
+    function populateFeatureSelect() {
+      const sel = document.getElementById("featureSelector");
       ROADS.forEach((r, idx) => {
         const opt = document.createElement("option");
         opt.value = `road:${idx}`;
-        opt.textContent = `Jalan: ${r.name} (Skor ${r.score})`;
+        opt.textContent = `${r.name} (Skor ${r.score})`;
         sel.appendChild(opt);
       });
     }
 
-    function setDetailCard({ kicker, title, summary, pill, rows, rawText }) {
+    function updateDetailBox({ kicker, title, desc, badge, rows, rawText }) {
       document.getElementById("detailKicker").textContent = kicker;
       document.getElementById("detailTitle").textContent = title;
-      document.getElementById("detailSummary").textContent = summary;
-      document.getElementById("detailPillSlot").innerHTML = pill ? `<span class="pill ${pill.cls}">${pill.text}</span>` : "";
-      document.querySelector("#detailTable tbody").innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
+      document.getElementById("detailDesc").textContent = desc;
+      document.getElementById("detailBadge").innerHTML = badge ? `<span class="pill ${badge.cls}">${badge.text}</span>` : "";
+      document.querySelector("#detailAttrTable tbody").innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
 
-      const rawBox = document.getElementById("rawPopupBox");
+      const logEl = document.getElementById("popupLogBox");
       if (rawText) {
-        rawBox.textContent = `Informasi dari Peta:
+        logEl.textContent = `Atribut Terbaca dari Peta:
 ${rawText}`;
-        rawBox.classList.add("visible");
+        logEl.classList.add("visible");
       } else {
-        rawBox.textContent = "";
-        rawBox.classList.remove("visible");
+        logEl.textContent = "";
+        logEl.classList.remove("visible");
       }
     }
 
     function showOverview(rawText = "") {
-      selectedRoadIndex = null;
+      selectedRoadIdx = null;
       document.querySelectorAll(".zone-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("quickFeatureSelect").value = "overview";
-      setDetailCard({
-        kicker: "Gambaran Umum",
+      document.getElementById("featureSelector").value = "overview";
+      updateDetailBox({
+        kicker: "Ringkasan TOD 3D",
         title: "Terminal Purabaya (Bungurasih)",
-        summary: "Kawasan inti (0–400 m) berada pada kategori Sedang (51%), sedangkan area penyangga (400–800 m) berada pada kategori Rendah (47%) karena kepadatan dan kenyamanan berjalan kaki di sebagian ruas masih perlu ditingkatkan.",
-        pill: { text: "400m: 51% • 800m: 47%", cls: "pill-mid" },
+        desc: "Zona Primer (400 m) meraih kesesuaian 51% (Sedang) dan Zona Sekunder (800 m) meraih 47% (Rendah), dengan rata-rata walkability 20 ruas sebesar 34,70.",
+        badge: { text: "400m: 51% • 800m: 47%", cls: "pill-mid" },
         rows: [
           ["Skor Kesesuaian (400 m / 800 m)", "0,51 (51%) / 0,47 (47%)"],
-          ["Tingkat Kesiapan TOD", "Sedang / Rendah"],
-          ["Kepadatan / Density (400 m / 800 m)", "0,37 / 0,19"],
-          ["Rancangan & Jalur / Design (400 m / 800 m)", "0,50 / 0,52"],
-          ["Keberagaman Lahan / LUM (400 m / 800 m)", "0,64 (0,6499) / 0,70 (0,7068)"],
-          ["Rata-rata Kepadatan Dasimetrik", "0,531 / 0,612"],
-          ["Rata-rata Walkability (20 Jalan)", "34,70 (19 dari 20 Not Walkable)"]
+          ["Kategori Kesesuaian", "Sedang / Rendah"],
+          ["Density (400 m / 800 m)", "0,37 / 0,19"],
+          ["Design (400 m / 800 m)", "0,50 / 0,52"],
+          ["Diversity / LUM (400 m / 800 m)", "0,64 (0,6499) / 0,70 (0,7068)"],
+          ["Dasymetric Avg (Primer / Sekunder)", "0,531 / 0,612"],
+          ["Walkability Avg (20 Ruas)", "34,70 (19 Not Walkable)"]
         ],
         rawText
       });
-      renderRoadList();
+      renderRoadButtons();
     }
 
-    function selectZone(zoneKey, rawText = "") {
-      const z = ZONES[zoneKey];
+    function selectZone(key, rawText = "") {
+      const z = ZONES[key];
       if (!z) return;
-      selectedRoadIndex = null;
+      selectedRoadIdx = null;
       document.querySelectorAll(".zone-btn").forEach(b => b.classList.remove("active"));
-      const btn = document.getElementById(`btn-${zoneKey}`);
-      if (btn) btn.classList.add("active");
-      document.getElementById("quickFeatureSelect").value = `zone:${zoneKey}`;
-      setDetailCard({
-        kicker: z.kicker,
-        title: z.title,
-        summary: z.summary,
-        pill: z.pill,
-        rows: z.rows,
-        rawText
-      });
-      renderRoadList();
+      document.getElementById(key === "primer" ? "btnZonePrimer" : "btnZoneSekunder").classList.add("active");
+      document.getElementById("featureSelector").value = `zone:${key}`;
+      updateDetailBox({ kicker: z.kicker, title: z.title, desc: z.desc, badge: z.badge, rows: z.rows, rawText });
+      renderRoadButtons();
     }
 
     function selectRoad(idx, rawText = "") {
-      const road = ROADS[Number(idx)];
-      if (!road) return;
-      selectedRoadIndex = Number(idx);
+      const r = ROADS[Number(idx)];
+      if (!r) return;
+      selectedRoadIdx = Number(idx);
       document.querySelectorAll(".zone-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("quickFeatureSelect").value = `road:${selectedRoadIndex}`;
-      const roadNote = road.status === "Waiting to Walk"
-        ? "Ruas ini memiliki skor tertinggi di antara ruas yang dinilai, namun fasilitas pendukung dan akses disabilitas masih dapat ditingkatkan."
-        : "Ruas ini masih tergolong Not Walkable, terutama pada aspek fasilitas pejalan kaki, penyeberangan, atau akses disabilitas.";
-      setDetailCard({
-        kicker: "Detail Ruas Jalan",
-        title: road.name,
-        summary: roadNote,
-        pill: { text: `${road.status} (${road.score})`, cls: road.cls },
+      document.getElementById("featureSelector").value = `road:${selectedRoadIdx}`;
+      updateDetailBox({
+        kicker: "Atribut Ruas Jalan • Walkability",
+        title: r.name,
+        desc: `Status ruas: ${r.status} dengan rata-rata subvariabel ${r.avg} dan skor akhir ${r.score}.`,
+        badge: { text: `${r.status} (${r.score})`, cls: r.cls },
         rows: [
-          ["WI_1 (Perawatan & Kebersihan)", road.wi1],
-          ["WI_2 (Permukaan Jalur)", road.wi2],
-          ["WI_3 (Penyeberangan)", road.wi3],
-          ["WI_4 (Fasilitas Pendukung)", road.wi4],
-          ["WI_5 (Hambatan Jalur)", road.wi5],
-          ["WI_6 (Akses Disabilitas)", road.wi6],
-          ["Rata-rata Subvariabel", road.avg],
-          ["Skor Walkability", road.score]
+          ["WI_1 (Perawatan & Kebersihan)", r.wi1],
+          ["WI_2 (Permukaan Jalur)", r.wi2],
+          ["WI_3 (Penyeberangan)", r.wi3],
+          ["WI_4 (Fasilitas Pendukung)", r.wi4],
+          ["WI_5 (Hambatan Jalur)", r.wi5],
+          ["WI_6 (Akses Disabilitas)", r.wi6],
+          ["Rata-rata Subvariabel", r.avg],
+          ["Final Score Walkability", r.score]
         ],
         rawText
       });
-      renderRoadList();
+      renderRoadButtons();
     }
 
-    function handleQuickSelect(val) {
+    function onSelectFeature(val) {
       if (val === "overview") return showOverview();
       if (val.startsWith("zone:")) return selectZone(val.split(":")[1]);
       if (val.startsWith("road:")) return selectRoad(Number(val.split(":")[1]));
     }
 
-    function renderRoadList() {
-      const container = document.getElementById("roadListContainer");
-      if (!container) return;
-      const q = (document.getElementById("roadSearchInput").value || "").toLowerCase().trim();
-      const st = document.getElementById("roadStatusFilter").value;
+    function renderRoadButtons() {
+      const listEl = document.getElementById("roadButtonsList");
+      if (!listEl) return;
+      const q = (document.getElementById("roadFilterText").value || "").toLowerCase().trim();
+      const st = document.getElementById("roadFilterStatus").value;
 
-      const filtered = ROADS.map((r, idx) => ({ ...r, idx })).filter(item => {
-        const matchText = item.name.toLowerCase().includes(q);
-        const matchStatus = st === "ALL" || item.status === st;
-        return matchText && matchStatus;
+      const items = ROADS.map((r, idx) => ({ ...r, idx })).filter(x => {
+        return x.name.toLowerCase().includes(q) && (st === "ALL" || x.status === st);
       });
 
-      if (filtered.length === 0) {
-        container.innerHTML = `<div style="font-size:12px; color:#94a3b8; padding:8px 0;">Tidak ada nama jalan yang cocok.</div>`;
+      if (!items.length) {
+        listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted); padding:6px 0;">Tidak ada jalan yang sesuai filter.</div>`;
         return;
       }
 
-      container.innerHTML = filtered.map(item => {
-        const isSel = item.idx === selectedRoadIndex;
-        return `
-          <button type="button" class="road-item ${isSel ? "selected" : ""}" onclick="selectRoad(${item.idx}); switchPanelTab('fitur');">
-            <div>
-              <div class="road-item-name">${item.name}</div>
-              <div class="road-item-meta">${item.status} • Rata-rata ${item.avg}</div>
-            </div>
-            <div class="road-item-score">${item.score}</div>
-          </button>
-        `;
-      }).join("");
+      listEl.innerHTML = items.map(x => `
+        <button type="button" class="road-btn ${x.idx === selectedRoadIdx ? "selected" : ""}" onclick="selectRoad(${x.idx}); switchInspectorTab('atribut');">
+          <div>
+            <div class="r-name">${x.name}</div>
+            <div class="r-meta">${x.status} • Avg ${x.avg}</div>
+          </div>
+          <div class="r-score">${x.score}</div>
+        </button>
+      `).join("");
     }
 
-    function switchPanelTab(tabName) {
-      ["fitur", "jalan", "metrik"].forEach(t => {
-        document.getElementById(`tab-${t}`).setAttribute("aria-selected", String(t === tabName));
-        document.getElementById(`view-${t}`).hidden = t !== tabName;
+    function switchInspectorTab(tab) {
+      ["atribut", "jalan", "laporan"].forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById(`tab${cap}`).setAttribute("aria-selected", String(t === tab));
+        document.getElementById(`panel${cap}`).hidden = t !== tab;
       });
     }
 
-    populateSelectOptions();
-    renderRoadList();
-    resolveWorkingMapPath();
+    // Pembaca tabel CSV / GeoJSON / JSON / ringkasan laporan
+    function handleReportFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const content = String(e.target.result || "");
+        document.getElementById("reportPasteArea").value = content;
+        renderParsedContent(content, file.name);
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSampleCsvToReader() {
+      const sample = [
+        "Zona,Luas_m2,Skor_Akhir,Kategori,Density,Design,LUM",
+        "Zona Primer (0-400 m),494379.109,0.51,Sedang,0.37,0.50,0.6499",
+        "Zona Sekunder (400-800 m),1977516.430,0.47,Rendah,0.19,0.52,0.7068"
+      ].join("
+");
+      document.getElementById("reportPasteArea").value = sample;
+      renderParsedContent(sample, "rekap_tod_purabaya.csv");
+    }
+
+    function loadSampleReportToReader() {
+      const sample = [
+        "LAPORAN RINGKAS TOD 3D TERMINAL PURABAYA",
+        "- Lokasi: Bungurasih (Waru, Sidoarjo & Gayungan, Surabaya)",
+        "- Radius 400 m: Skor 0,51 (51% - Sedang), Density 0,37, Design 0,50, LUM 0,6499",
+        "- Radius 800 m: Skor 0,47 (47% - Rendah), Density 0,19, Design 0,52, LUM 0,7068",
+        "- Walkability 20 ruas: Rata-rata 34,70 (1 Waiting to Walk, 19 Not Walkable)"
+      ].join("
+");
+      document.getElementById("reportPasteArea").value = sample;
+      renderParsedContent(sample, "ringkasan_laporan.txt");
+    }
+
+    function parsePastedReport() {
+      const raw = document.getElementById("reportPasteArea").value || "";
+      renderParsedContent(raw, "Input Teks/Tabel");
+    }
+
+    function renderParsedContent(text, sourceLabel) {
+      const out = document.getElementById("parsedReportOutput");
+      const trimmed = text.trim();
+      if (!trimmed) {
+        out.innerHTML = `<div style="color:var(--text-muted);">Belum ada isi tabel atau laporan untuk dibaca.</div>`;
+        return;
+      }
+
+      // Coba baca format GeoJSON / JSON jika diawali { atau [
+      if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          const features = Array.isArray(parsed.features) ? parsed.features : (Array.isArray(parsed) ? parsed : [parsed]);
+          const rows = features.slice(0, 15).map(f => (f && f.properties) ? f.properties : f);
+          if (rows.length && typeof rows[0] === "object") {
+            const cols = Object.keys(rows[0]).slice(0, 5);
+            const headHtml = cols.map(c => `<th style="padding:5px 6px; border-bottom:1px solid var(--border); text-align:left;">${escapeHtml(c)}</th>`).join("");
+            const bodyHtml = rows.map(r => `<tr>${cols.map(c => `<td style="padding:5px 6px; border-bottom:1px solid rgba(148,163,184,0.1);">${escapeHtml(String(r[c] ?? ""))}</td>`).join("")}</tr>`).join("");
+            out.innerHTML = `<div style="margin-bottom:6px; font-weight:700; color:var(--accent);">Sumber: ${escapeHtml(sourceLabel)} (${features.length} fitur)</div><div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; font-size:11px;"><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table></div>`;
+            return;
+          }
+        } catch (_) {}
+      }
+
+      // Coba baca format CSV / TSV (baris dipisah koma atau tab)
+      const lines = trimmed.split(/
+?
+/).filter(l => l.trim().length > 0);
+      const delim = lines[0].includes("	") ? "	" : (lines[0].includes(",") ? "," : null);
+      if (delim && lines.length >= 2) {
+        const headers = lines[0].split(delim).map(h => h.trim());
+        const dataRows = lines.slice(1, 21).map(line => line.split(delim).map(cell => cell.trim()));
+        const ths = headers.map(h => `<th style="padding:5px 6px; border-bottom:1px solid var(--border); text-align:left;">${escapeHtml(h)}</th>`).join("");
+        const trs = dataRows.map(cols => `<tr>${cols.map(c => `<td style="padding:5px 6px; border-bottom:1px solid rgba(148,163,184,0.1);">${escapeHtml(c)}</td>`).join("")}</tr>`).join("");
+        out.innerHTML = `<div style="margin-bottom:6px; font-weight:700; color:var(--accent);">Tabel Terbaca: ${escapeHtml(sourceLabel)} (${lines.length - 1} baris)</div><div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; font-size:11px;"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
+        return;
+      }
+
+      // Fallback: tampilkan ringkasan teks laporan
+      out.innerHTML = `<div style="margin-bottom:6px; font-weight:700; color:var(--accent);">Catatan Laporan: ${escapeHtml(sourceLabel)}</div><pre style="white-space:pre-wrap; background:var(--bg-page); padding:8px; border-radius:6px; border:1px solid var(--border); font-family:'JetBrains Mono',monospace; font-size:11px;">${escapeHtml(trimmed)}</pre>`;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    populateFeatureSelect();
+    renderRoadButtons();
+    initQgisMap();
   </script>
 </body>
 </html>
