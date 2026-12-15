@@ -1,721 +1,911 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WebGIS Analisis TOD 3D - Kawasan Terminal Purabaya</title>
-    
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts: Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- Chart.js untuk Grafik Interaktif -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOD 3D — Kawasan Terminal Purabaya, Bungurasih</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <style>
+    :root {
+      --bg-top: #163774;
+      --bg-mid: #3a5782;
+      --bg-warm: #c78436;
+      --bg-bottom: #e59e3c;
+      --glass: rgba(15, 31, 59, 0.78);
+      --card: rgba(255, 255, 255, 0.96);
+      --ink-light: #ffffff;
+      --ink-soft: #e8f0fa;
+      --ink-dark: #152232;
+      --muted-dark: #4e6073;
+      --orange: #e67e22;
+      --orange-deep: #c96212;
+      --border-light: rgba(255, 255, 255, 0.22);
+      --border-dark: #d6dee8;
+    }
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        itsBlue: '#003876',
-                        itsLight: '#0095D9',
-                        itsYellow: '#FDB913',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        .glass-nav {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
-        }
-        .map-container {
-            position: relative;
-            width: 100%;
-            height: 75vh;
-            min-height: 520px;
-        }
-        .map-container iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-        }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
-    </style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(
+        180deg,
+        var(--bg-top) 0%,
+        var(--bg-mid) 34%,
+        var(--bg-warm) 70%,
+        var(--bg-bottom) 100%
+      );
+      color: var(--ink-light);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    nav.topnav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(13, 27, 52, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-light);
+      padding: 0.65rem 1rem;
+    }
+
+    .nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .nav-links::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-links a {
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-size: 0.8rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      background: var(--orange);
+      color: #ffffff;
+    }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 1.4rem 1rem 3rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .ribbon {
+      display: inline-block;
+      background: linear-gradient(90deg, var(--orange-deep), #f09427);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.25rem 0.85rem;
+      border-radius: 4px;
+      margin-bottom: 0.7rem;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    header.hero-poster {
+      background: var(--glass);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 1.65rem;
+      backdrop-filter: blur(6px);
+    }
+
+    .kicker {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fde68a;
+      margin-bottom: 0.45rem;
+    }
+
+    header.hero-poster h1 {
+      font-size: clamp(2.2rem, 5vw, 3.3rem);
+      line-height: 1.04;
+      font-weight: 900;
+      margin-bottom: 0.5rem;
+    }
+
+    .subhead {
+      font-size: clamp(0.95rem, 2vw, 1.15rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .loc {
+      color: #fde68a;
+      font-weight: 600;
+      margin-top: 0.2rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .meta-strip {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 0.83rem;
+      color: var(--ink-soft);
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .glass-card {
+      background: var(--glass);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 1.25rem;
+      backdrop-filter: blur(6px);
+    }
+
+    .glass-card p, .glass-card li {
+      font-size: 0.89rem;
+      color: var(--ink-soft);
+    }
+
+    .glass-card ol, .glass-card ul {
+      margin-left: 1.15rem;
+    }
+
+    .glass-card li {
+      margin-bottom: 0.45rem;
+    }
+
+    .method-mini {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem;
+    }
+
+    .mini-box {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 0.65rem;
+    }
+
+    .mini-box strong {
+      display: block;
+      color: #fde68a;
+      font-size: 0.9rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .mini-box span {
+      display: block;
+      font-size: 0.75rem;
+      line-height: 1.38;
+      color: var(--ink-soft);
+    }
+
+    .dim-panel {
+      background: var(--card);
+      color: var(--ink-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 18px;
+      padding: 1.35rem;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+    }
+
+    .dim-row {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 1.35rem;
+      align-items: start;
+    }
+
+    .circle-map-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .circle-map {
+      width: 286px;
+      height: 286px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 6px solid #f59e0b;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+      background: #e2e8f0;
+    }
+
+    .click-hint {
+      font-size: 0.78rem;
+      color: var(--muted-dark);
+      text-align: center;
+    }
+
+    .map-status-box {
+      width: 100%;
+      background: #eef4fb;
+      border-left: 4px solid var(--orange);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.8rem;
+      color: var(--ink-dark);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 0.55rem;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      color: var(--ink-dark);
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 0.4rem 0.5rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--orange);
+      color: #ffffff;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+      margin: 0.6rem 0;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-dark);
+      border-radius: 10px;
+      padding: 0.6rem;
+      text-align: center;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 1.12rem;
+      color: var(--orange-deep);
+    }
+
+    .stat-box span {
+      font-size: 0.74rem;
+      color: var(--muted-dark);
+    }
+
+    .highlight-score {
+      display: flex;
+      align-items: baseline;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 0.7rem 0.9rem;
+      margin-top: 0.55rem;
+    }
+
+    .big-num {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: #c2410c;
+      line-height: 1;
+    }
+
+    .dark-text {
+      font-size: 0.88rem;
+      color: var(--ink-dark);
+      margin-top: 0.4rem;
+    }
+
+    .muted-text {
+      font-size: 0.81rem;
+      color: var(--muted-dark);
+      margin-top: 0.45rem;
+    }
+
+    .qgis-box {
+      background: var(--card);
+      color: var(--ink-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 18px;
+      padding: 1.35rem;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+    }
+
+    .qgis-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-top: 0.45rem;
+    }
+
+    .qgis-controls input {
+      flex: 1 1 280px;
+      padding: 0.45rem 0.7rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      color: var(--ink-dark);
+    }
+
+    .btn-apply {
+      background: var(--orange-deep);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.48rem 0.9rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .qgis-iframe {
+      width: 100%;
+      height: 440px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      margin-top: 0.7rem;
+      background: #ffffff;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 0.75rem 1rem 2rem;
+      font-size: 0.82rem;
+      color: #fffbeb;
+    }
+
+    @media (max-width: 920px) {
+      .grid-3, .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .dim-row {
+        grid-template-columns: 1fr;
+      }
+
+      .method-mini {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .wrap {
+        padding: 1rem 0.75rem 2.2rem;
+      }
+
+      .circle-map {
+        width: 240px;
+        height: 240px;
+      }
+
+      .stat-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .qgis-iframe {
+        height: 330px;
+      }
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased">
+<body>
+  <nav class="topnav">
+    <div class="nav-inner">
+      <a class="brand" href="#top">TOD 3D • BUNGURASIH</a>
+      <div class="nav-links">
+        <a href="#pengantar">Pendahuluan</a>
+        <a href="#peta-density">Density</a>
+        <a href="#peta-diversity">Diversity</a>
+        <a href="#peta-design">Design</a>
+        <a href="#qgis-layer">QGIS2Web</a>
+        <a href="#penutup">Penutup</a>
+      </div>
+    </div>
+  </nav>
 
-    <!-- NAVBAR -->
-    <header class="fixed top-0 inset-x-0 z-50 glass-nav">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-lg bg-itsBlue text-white flex items-center justify-center font-extrabold text-sm shadow">
-                        PWK
-                    </div>
-                    <div>
-                        <span class="font-bold text-slate-900 text-sm sm:text-base block leading-tight">WebGIS TOD 3D Purabaya</span>
-                        <span class="text-[11px] text-slate-500 block">Sistem Transportasi • PWK ITS 2026</span>
-                    </div>
-                </div>
-                <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-600">
-                    <a href="#pendahuluan" class="hover:text-itsBlue transition">Pendahuluan</a>
-                    <a href="#metodologi" class="hover:text-itsBlue transition">Konsep TOD 3D</a>
-                    <a href="#peta-interaktif" class="px-3.5 py-1.5 rounded-full bg-itsBlue text-white hover:bg-blue-900 transition shadow-sm">Peta Interaktif</a>
-                    <a href="#hasil-analisis" class="hover:text-itsBlue transition">Hasil Analisis</a>
-                    <a href="#kesimpulan" class="hover:text-itsBlue transition">Kesimpulan</a>
-                </nav>
-            </div>
-        </div>
+  <div class="wrap" id="top">
+    <header class="poster-hero">
+      <div class="kicker">Departemen Perencanaan Wilayah dan Kota • FTSPK • ITS • Sistem Transportasi (B) • 2026</div>
+      <h1>TOD 3D</h1>
+      <div class="subhead">Analisis Tingkat Kesesuaian Ruang Berbasis Transit Oriented Development</div>
+      <div class="loc">Kawasan Terminal Purabaya, Bungurasih</div>
+      <div class="meta-strip">
+        <div><strong>Dosen Pembimbing:</strong> Siti Nurlaela, S.T., M.COM., Ph.D. &amp; Caesaryo Arif Wibowo, S.PWK., M.PWK.</div>
+        <div><strong>Penyusun:</strong> Mochammad Rheza Adi Putra (5015251007), Desita Eka Putri (5015251015), Nailassyra Ramadhani (5015251059), Putri Balqis Yuseva Burhanudin (5015251097), Flora Azizan Rimra (5015251142)</div>
+      </div>
     </header>
 
-    <!-- HERO SECTION -->
-    <section class="pt-28 pb-16 bg-gradient-to-br from-slate-900 via-itsBlue to-blue-900 text-white relative overflow-hidden">
-        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:20px_20px]"></div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="max-w-3xl">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-amber-300 mb-5">
-                    <span>Permen ATR/BPN No. 16 Tahun 2017</span>
-                    <span>•</span>
-                    <span>Radius 400 m & 800 m</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight mb-5">
-                    Analisis Tingkat Kesesuaian Ruang Berbasis Konsep <span class="text-sky-300">TOD 3D</span>
-                </h1>
-                <p class="text-base sm:text-lg text-slate-200 leading-relaxed mb-8">
-                    Studi Evaluasi Spasial Kawasan <strong>Terminal Purabaya, Bungurasih</strong> (Kecamatan Waru, Kab. Sidoarjo & Kecamatan Gayungan, Kota Surabaya) berdasarkan dimensi <em>Density</em>, <em>Diversity</em>, dan <em>Design</em>.
-                </p>
-                <div class="flex flex-wrap gap-3">
-                    <a href="#peta-interaktif" class="px-6 py-3 rounded-xl bg-itsYellow text-slate-900 font-bold text-sm hover:bg-amber-400 transition shadow-lg">
-                        Jelajahi Peta Interaktif
-                    </a>
-                    <a href="#pendahuluan" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm transition">
-                        Baca Ringkasan Kajian
-                    </a>
-                </div>
-            </div>
+    <section class="grid-3" id="pengantar">
+      <div class="glass-card">
+        <div class="ribbon">Pendahuluan &amp; Wilayah</div>
+        <p>
+          Mobilitas metropolitan Surabaya terus meningkat seiring pertumbuhan penduduk, aktivitas ekonomi, dan kendaraan bermotor (3.259.661 unit di Kota Surabaya pada 2020, sekitar 15% dari Jawa Timur). Terminal Purabaya di Desa Bungurasih, Kec. Waru, Kab. Sidoarjo merupakan simpul transit penyangga Surabaya yang dikaji kesesuaian ruangnya berdasarkan prinsip TOD 3D (Permen ATR/BPN No. 16 Tahun 2017) pada radius <strong>0–400 m</strong> (zona primer) dan <strong>400–800 m</strong> (zona sekunder), melintasi batas administrasi Sidoarjo dan bagian utara menuju Kec. Gayungan, Kota Surabaya.
+        </p>
+      </div>
 
-            <!-- Highlight Metrics -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-12">
-                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5">
-                    <p class="text-xs uppercase tracking-wider text-sky-300 font-semibold">Diversity (Entropy Index)</p>
-                    <div class="mt-2 flex items-baseline gap-3">
-                        <span class="text-2xl font-extrabold">0,6499</span>
-                        <span class="text-xs text-slate-300">Primer (0–400 m)</span>
-                        <span class="text-slate-400">|</span>
-                        <span class="text-2xl font-extrabold text-emerald-300">0,7068</span>
-                        <span class="text-xs text-slate-300">Sekunder (400–800 m)</span>
-                    </div>
-                    <p class="text-xs text-slate-300 mt-1.5">Keberagaman guna lahan kategori menengah–tinggi (&gt;0,60).</p>
-                </div>
+      <div class="glass-card">
+        <div class="ribbon">Rumusan Masalah</div>
+        <ol>
+          <li>Bagaimana tingkat kepadatan penduduk (<em>density</em>) di kawasan Terminal Purabaya berdasarkan persebaran penduduk?</li>
+          <li>Bagaimana tingkat keberagaman penggunaan lahan (<em>diversity</em>) dan kondisi desain kawasan (<em>design</em>) berdasarkan jaringan jalan serta kelayakan jalur pejalan kaki?</li>
+          <li>Bagaimana tingkat kesesuaian ruang berdasarkan prinsip TOD 3D (<em>density</em>, <em>diversity</em>, dan <em>design</em>), serta bagian kawasan mana yang perlu diprioritaskan?</li>
+        </ol>
+      </div>
 
-                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5">
-                    <p class="text-xs uppercase tracking-wider text-amber-300 font-semibold">Design (Walkability Index)</p>
-                    <div class="mt-2 flex items-baseline gap-3">
-                        <span class="text-2xl font-extrabold text-rose-300">34,70</span>
-                        <span class="text-xs text-slate-300">Rata-rata Final Score</span>
-                    </div>
-                    <p class="text-xs text-slate-300 mt-1.5">95% segmen jalan (19 dari 20) berstatus <em>Not Walkable</em>.</p>
-                </div>
-
-                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5">
-                    <p class="text-xs uppercase tracking-wider text-emerald-300 font-semibold">Density (Dasymetric)</p>
-                    <div class="mt-2 flex items-baseline gap-3">
-                        <span class="text-2xl font-extrabold">0,531</span>
-                        <span class="text-xs text-slate-300">Primer</span>
-                        <span class="text-slate-400">|</span>
-                        <span class="text-2xl font-extrabold text-sky-300">0,612</span>
-                        <span class="text-xs text-slate-300">Sekunder</span>
-                    </div>
-                    <p class="text-xs text-slate-300 mt-1.5">Kepadatan rata-rata lebih tinggi pada zona luar (400–800 m).</p>
-                </div>
-            </div>
+      <div class="glass-card">
+        <div class="ribbon">Metodologi 3D</div>
+        <div class="method-mini">
+          <div class="mini-box">
+            <strong>Density</strong>
+            <span>Dasymetric mapping (LULC, GHS-POP, GHS-BUILT-S, EPSG:32749) pada radius 0–400 m &amp; 400–800 m.</span>
+          </div>
+          <div class="mini-box">
+            <strong>Diversity</strong>
+            <span><em>Entropy Index</em> (LUM, rentang 0–1) untuk menilai keragaman fungsi lahan (<em>mixed-use</em>).</span>
+          </div>
+          <div class="mini-box">
+            <strong>Design</strong>
+            <span><em>Walkability Index</em> (6 subvariabel WI_1–WI_6, skor 1–5) pada 20 segmen jalan.</span>
+          </div>
         </div>
+      </div>
     </section>
 
-    <!-- BAB I: PENDAHULUAN -->
-    <section id="pendahuluan" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="mb-10">
-            <span class="text-xs font-bold uppercase tracking-widest text-itsLight">Bab I • Latar Belakang & Ruang Lingkup</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Pendahuluan Kajian</h2>
+    <!-- 1. DENSITY (DASYMETRIC) -->
+    <section class="dim-panel" id="peta-density">
+      <div class="dim-row">
+        <div class="circle-map-wrap">
+          <div id="map-density" class="circle-map"></div>
+          <div class="click-hint">Klik lingkaran 400 m, 800 m, atau marker Terminal Purabaya</div>
+          <div class="map-status-box" id="status-density">
+            <strong>Info Density:</strong> Klik fitur pada lingkaran peta untuk melihat ringkasan dasymetric.
+          </div>
         </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div class="lg:col-span-7 space-y-5 text-slate-600 leading-relaxed text-sm sm:text-base bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200/80">
-                <h3 class="text-lg font-bold text-slate-900">1.1 Latar Belakang</h3>
-                <p>
-                    Pertumbuhan penduduk dan aktivitas ekonomi di wilayah metropolitan Surabaya meningkatkan kebutuhan pergerakan, sementara ketergantungan pada kendaraan pribadi terus bertambah. Jumlah kendaraan bermotor di Kota Surabaya tercatat mencapai <strong>3.259.661 unit</strong> (sekitar 15% dari total kendaraan bermotor di Jawa Timur), sehingga menuntut integrasi antara sistem angkutan umum massal dengan tata ruang.
-                </p>
-                <p>
-                    <strong>Terminal Purabaya</strong> merupakan terminal penumpang Tipe A di Desa Bungurasih, Kecamatan Waru, Kabupaten Sidoarjo yang berfungsi sebagai gerbang transportasi regional penghubung Surabaya dengan berbagai wilayah di Pulau Jawa maupun luar Pulau Jawa. Evaluasi kesesuaian ruang di sekitar terminal ini dilakukan menggunakan pendekatan <em>Transit Oriented Development</em> (TOD) 3D (Cervero &amp; Kockelman, 1997) serta acuan teknis <strong>Permen ATR/BPN No. 16 Tahun 2017</strong>.
-                </p>
-
-                <h3 class="text-lg font-bold text-slate-900 pt-2">1.2 Ruang Lingkup &amp; Wilayah Studi</h3>
-                <p>
-                    Wilayah penelitian dibatasi dalam dua zona penyangga jarak berjalan kaki dari titik simpul Terminal Purabaya:
-                </p>
-                <ul class="list-disc pl-5 space-y-1.5">
-                    <li><strong>Zona Primer / Inti TOD (Radius 0–400 meter):</strong> Merepresentasikan area terdekat langsung dengan simpul transit.</li>
-                    <li><strong>Zona Sekunder TOD (Radius 400–800 meter):</strong> Mencakup area penyangga (sekitar 10 menit berjalan kaki) yang melintasi dua batas administrasi, yakni <strong>Kecamatan Gayungan (Kota Surabaya)</strong> di sisi utara dan <strong>Kecamatan Waru (Kabupaten Sidoarjo)</strong> di bagian tengah hingga selatan.</li>
-                </ul>
-            </div>
-
-            <!-- Rumusan Masalah & Tujuan -->
-            <div class="lg:col-span-5 space-y-6">
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
-                    <h3 class="text-base font-bold text-itsBlue mb-3 flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-itsBlue"></span> Rumusan Masalah &amp; Tujuan
-                    </h3>
-                    <ol class="list-decimal pl-5 space-y-3 text-sm text-slate-600">
-                        <li>Mengidentifikasi tingkat <strong>kepadatan penduduk dan bangunan (Density)</strong> berdasarkan persebaran spasial di sekitar Terminal Purabaya.</li>
-                        <li>Menganalisis tingkat <strong>keberagaman guna lahan (Diversity)</strong> serta kondisi desain kawasan dan kelayakan jalur pejalan kaki (<strong>Design</strong>).</li>
-                        <li>Mengevaluasi tingkat kesesuaian ruang berbasis prinsip <strong>TOD 3D</strong> serta menentukan segmen prioritas pengembangan kawasan.</li>
-                    </ol>
-                </div>
-
-                <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-sm">
-                    <h3 class="text-base font-bold text-sky-300 mb-3">Data Survei Sekunder (Tabel 3.1)</h3>
-                    <div class="space-y-2.5 text-xs sm:text-sm">
-                        <div class="flex justify-between border-b border-slate-800 pb-2">
-                            <span class="text-slate-300">Titik Terminal Purabaya</span>
-                            <span class="font-mono text-sky-300">Shapefile (Point)</span>
-                        </div>
-                        <div class="flex justify-between border-b border-slate-800 pb-2">
-                            <span class="text-slate-300">Jaringan Jalan &amp; Pedestrian</span>
-                            <span class="font-mono text-sky-300">Shapefile (Line)</span>
-                        </div>
-                        <div class="flex justify-between border-b border-slate-800 pb-2">
-                            <span class="text-slate-300">Penggunaan Lahan (Land Use)</span>
-                            <span class="font-mono text-sky-300">Shapefile (Polygon)</span>
-                        </div>
-                        <div class="flex justify-between border-b border-slate-800 pb-2">
-                            <span class="text-slate-300">Kawasan Terbangun</span>
-                            <span class="font-mono text-sky-300">Raster NDBI / GHS-BUILT</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-slate-300">Data Jumlah Penduduk</span>
-                            <span class="font-mono text-sky-300">GHSL (GHS-POP) / BPS</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div>
+          <div class="ribbon">Density — Dasymetric Mapping</div>
+          <p class="dark-text">
+            Mengalokasikan data kependudukan (<strong>GHSL GHS-POP</strong>) dan kawasan terbangun (<strong>GHSL GHS-BUILT-S</strong>) berdasarkan proporsi luas permukaan bangunan pada area hunian (<strong>LULC</strong>) di sistem koordinat <strong>EPSG:32749</strong>. Zona sekunder (400–800 m) memiliki rata-rata lebih tinggi (<strong>0,612</strong>; 158 piksel) dibanding zona primer (0–400 m: <strong>0,531</strong>; 57 piksel).
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Keterangan</th>
+                  <th class="num">Zona Primer (0–400 m)</th>
+                  <th class="num">Zona Sekunder (400–800 m)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Radius Pengamatan</td>
+                  <td class="num">0–400 m</td>
+                  <td class="num">400–800 m</td>
+                </tr>
+                <tr>
+                  <td>Jumlah Data (Piksel)</td>
+                  <td class="num">57</td>
+                  <td class="num">158</td>
+                </tr>
+                <tr>
+                  <td>Rata-rata Hasil Perhitungan</td>
+                  <td class="num">0,531</td>
+                  <td class="num">0,612</td>
+                </tr>
+                <tr>
+                  <td>Nilai Tertinggi</td>
+                  <td class="num">1,416</td>
+                  <td class="num">3,210</td>
+                </tr>
+                <tr>
+                  <td>Nilai Terendah</td>
+                  <td class="num">0</td>
+                  <td class="num">0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
+      </div>
     </section>
 
-    <!-- BAB II: METODOLOGI TOD 3D -->
-    <section id="metodologi" class="py-14 bg-white border-y border-slate-200/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="mb-10">
-                <span class="text-xs font-bold uppercase tracking-widest text-itsLight">Bab II • Kerangka Metode Analisis</span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Dimensi &amp; Formulasi TOD 3D</h2>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Card Diversity -->
-                <div class="rounded-2xl border border-slate-200 p-6 bg-slate-50/60 flex flex-col justify-between">
-                    <div>
-                        <span class="inline-block px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold mb-3">1. DIVERSITY</span>
-                        <h3 class="text-lg font-bold text-slate-900 mb-2">Entropy Index (LUM)</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed mb-4">
-                            Mengukur variasi fungsi pemanfaatan lahan (permukiman, industri, transportasi, RTH, badan jalan, badan air) untuk menilai potensi aktivitas campuran (<em>mixed-use</em>).
-                        </p>
-                    </div>
-                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-xs font-mono text-slate-700">
-                        LUM = - &Sigma; [P<sub>i</sub> &times; ln(P<sub>i</sub>)] / ln(k)<br>
-                        <span class="text-[11px] text-slate-500 font-sans mt-1 block">Rentang 0 (seragam) hingga 1 (heterogen optimal).</span>
-                    </div>
-                </div>
-
-                <!-- Card Design -->
-                <div class="rounded-2xl border border-slate-200 p-6 bg-slate-50/60 flex flex-col justify-between">
-                    <div>
-                        <span class="inline-block px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 text-xs font-bold mb-3">2. DESIGN</span>
-                        <h3 class="text-lg font-bold text-slate-900 mb-2">Walkability Index Value</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed mb-4">
-                            Evaluasi 6 subvariabel kualitas trotoar melalui observasi Google Street View: perawatan, permukaan (bobot 25), penyeberangan, fasilitas pendukung, hambatan jalur, dan akses disabilitas.
-                        </p>
-                    </div>
-                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-xs font-mono text-slate-700">
-                        WI = &Sigma;(Skor &times; Bobot) / Skor Max<br>
-                        <span class="text-[11px] text-slate-500 font-sans mt-1 block">&gt;70: Highly Walkable | 50–70: Waiting | &lt;50: Not Walkable</span>
-                    </div>
-                </div>
-
-                <!-- Card Density -->
-                <div class="rounded-2xl border border-slate-200 p-6 bg-slate-50/60 flex flex-col justify-between">
-                    <div>
-                        <span class="inline-block px-2.5 py-1 rounded-md bg-sky-100 text-sky-800 text-xs font-bold mb-3">3. DENSITY</span>
-                        <h3 class="text-lg font-bold text-slate-900 mb-2">Dasymetric Mapping</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed mb-4">
-                            Disagregasi populasi berbasis piksel (EPSG:32749) dengan memadukan data LULC hunian/nonhunian, populasi (GHS-POP), dan kepadatan bangunan (GHS-BUILT-S).
-                        </p>
-                    </div>
-                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-xs font-mono text-slate-700">
-                        P<sub>i</sub> = P<sub>s</sub> &times; (B<sub>i</sub> / B<sub>s</sub>)<br>
-                        <span class="text-[11px] text-slate-500 font-sans mt-1 block">57 piksel pada zona primer &amp; 158 piksel pada zona sekunder.</span>
-                    </div>
-                </div>
-            </div>
+    <!-- 2. DIVERSITY (ENTROPY INDEX) -->
+    <section class="dim-panel" id="peta-diversity">
+      <div class="dim-row">
+        <div class="circle-map-wrap">
+          <div id="map-diversity" class="circle-map"></div>
+          <div class="click-hint">Klik zona primer (400 m) atau zona sekunder (800 m)</div>
+          <div class="map-status-box" id="status-diversity">
+            <strong>Info Diversity:</strong> Klik zona pada lingkaran peta untuk melihat nilai Entropy Index (LUM).
+          </div>
         </div>
+        <div>
+          <div class="ribbon">Diversity — Entropy Index</div>
+          <p class="dark-text">
+            Nilai <em>Entropy Index</em> (LUM) pada zona primer (0–400 m, <em>k</em>=6) sebesar <strong>0,6499</strong> (total luas 551.337 m²) dan pada zona sekunder (400–800 m, <em>k</em>=5) sebesar <strong>0,7068</strong> (total luas 1.542.485 m²), keduanya berada pada kategori keberagaman cukup baik/menengah-tinggi.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kategori Penggunaan Lahan</th>
+                  <th class="num">0–400 m (m²)</th>
+                  <th class="num">Pi</th>
+                  <th class="num">400–800 m (m²)</th>
+                  <th class="num">Pi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Badan Air</td>
+                  <td class="num">7.950</td>
+                  <td class="num">0,0144</td>
+                  <td class="num">29.537</td>
+                  <td class="num">0,0191</td>
+                </tr>
+                <tr>
+                  <td>Badan Jalan</td>
+                  <td class="num">12.402</td>
+                  <td class="num">0,0225</td>
+                  <td class="num">195.370</td>
+                  <td class="num">0,1267</td>
+                </tr>
+                <tr>
+                  <td>Kawasan Permukiman Perkotaan</td>
+                  <td class="num">337.407</td>
+                  <td class="num">0,6120</td>
+                  <td class="num">861.546</td>
+                  <td class="num">0,5585</td>
+                </tr>
+                <tr>
+                  <td>Kawasan Peruntukan Industri</td>
+                  <td class="num">33.114</td>
+                  <td class="num">0,0601</td>
+                  <td class="num">396.553</td>
+                  <td class="num">0,2571</td>
+                </tr>
+                <tr>
+                  <td>Kawasan Transportasi</td>
+                  <td class="num">103.511</td>
+                  <td class="num">0,1877</td>
+                  <td class="num">-</td>
+                  <td class="num">-</td>
+                </tr>
+                <tr>
+                  <td>RTH</td>
+                  <td class="num">56.954</td>
+                  <td class="num">0,1033</td>
+                  <td class="num">59.480</td>
+                  <td class="num">0,0386</td>
+                </tr>
+                <tr>
+                  <td><strong>Total Luas / LUM</strong></td>
+                  <td class="num"><strong>551.337</strong></td>
+                  <td class="num"><strong>0,6499</strong></td>
+                  <td class="num"><strong>1.542.485</strong></td>
+                  <td class="num"><strong>0,7068</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- PETA INTERAKTIF (QGIS2WEB EMBED) -->
-    <section id="peta-interaktif" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
-            <div>
-                <span class="text-xs font-bold uppercase tracking-widest text-itsLight">Eksplorasi Spasial</span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Peta Interaktif Kawasan TOD Terminal Purabaya</h2>
-                <p class="text-sm text-slate-600 mt-1">Gunakan kontrol layer di sudut kanan atas peta untuk mengaktifkan/menonaktifkan layer Radius 400m, Radius 800m, Penggunaan Lahan, Walkability, dan Dasymetric.</p>
-            </div>
-            <div class="flex items-center gap-2">
-                <a href="./qgis2web_2026_12_16-02_30_04_257978/index.html" target="_blank" rel="noopener noreferrer"
-                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition shadow-sm">
-                    <span>Buka Peta Layar Penuh</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                    </svg>
-                </a>
-            </div>
+    <!-- 3. DESIGN (WALKABILITY INDEX) -->
+    <section class="dim-panel" id="peta-design">
+      <div class="dim-row">
+        <div class="circle-map-wrap">
+          <div id="map-design" class="circle-map"></div>
+          <div class="click-hint">Klik garis segmen jalan pada peta untuk melihat skor Walkability</div>
+          <div class="map-status-box" id="status-design">
+            <strong>Info Design:</strong> Klik garis segmen jalan (Bungurasih Timur, Jl. Dukuh Menanggal, Jl. Yos Sudarso, atau Jl. Joyoboyo).
+          </div>
         </div>
-
-        <!-- Frame Peta QGIS2Web -->
-        <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
-            <div class="map-container">
-                <iframe 
-                    id="qgisFrame"
-                    src="./qgis2web_2026_12_16-02_30_04_257978/index.html" 
-                    title="Peta Interaktif TOD 3D Terminal Purabaya"
-                    loading="lazy">
-                </iframe>
+        <div>
+          <div class="ribbon">Design — Walkability Index Value</div>
+          <div class="stat-row">
+            <div class="stat-box">
+              <strong>20</strong>
+              <span>Segmen dianalisis</span>
             </div>
-            <div class="bg-slate-100 px-5 py-3 border-t border-slate-200 flex flex-wrap justify-between items-center text-xs text-slate-600 gap-2">
-                <span><strong>Sistem Koordinat:</strong> WGS 84 / UTM Zona 49S (EPSG:32749)</span>
-                <span><strong>Sumber Data:</strong> Analisis Penulis, RDTR Surabaya, RTRW Sidoarjo, GHSL &amp; Satu Data Surabaya (2026)</span>
+            <div class="stat-box">
+              <strong>95%</strong>
+              <span>Not Walkable (19)</span>
             </div>
+            <div class="stat-box">
+              <strong>5%</strong>
+              <span>Waiting to Walk (1)</span>
+            </div>
+            <div class="stat-box">
+              <strong>0%</strong>
+              <span>Walkable (&gt;70)</span>
+            </div>
+          </div>
+          <div class="highlight-score">
+            <div class="big-num">34,70</div>
+            <div class="muted-text" style="margin: 0;">
+              <strong>Rata-rata Final Score</strong> (Subvariabel rata-rata: 2,13)<br />
+              Zona primer: 48,83 (rata-rata subvariabel 3,08) • Zona sekunder: 33,13 (rata-rata subvariabel 2,03)
+            </div>
+          </div>
+          <p class="muted-text">
+            <strong>6 Subvariabel:</strong> WI_1 perawatan &amp; kebersihan • WI_2 permukaan jalur • WI_3 fasilitas penyeberangan • WI_4 fasilitas pendukung pedestrian • WI_5 hambatan/penghalang • WI_6 infrastruktur disabilitas.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Segmen Jalan</th>
+                  <th class="num">WI_1</th>
+                  <th class="num">WI_2</th>
+                  <th class="num">WI_3</th>
+                  <th class="num">WI_4</th>
+                  <th class="num">WI_5</th>
+                  <th class="num">WI_6</th>
+                  <th class="num">Rata2</th>
+                  <th class="num">Final</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Jalan Joyoboyo</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1,00</td><td class="num">13,67</td></tr>
+                <tr><td>Jalan Dukuh Menanggal</td><td class="num">4</td><td class="num">5</td><td class="num">1</td><td class="num">2</td><td class="num">3</td><td class="num">1</td><td class="num">2,67</td><td class="num">44,67</td></tr>
+                <tr><td>Jalan Dukuh Menanggal V A</td><td class="num">4</td><td class="num">5</td><td class="num">1</td><td class="num">2</td><td class="num">3</td><td class="num">1</td><td class="num">2,67</td><td class="num">44,67</td></tr>
+                <tr><td>Jalan Siwalankerto 3 A</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1,00</td><td class="num">13,67</td></tr>
+                <tr><td>Jalan Dukuh Menanggal V</td><td class="num">4</td><td class="num">5</td><td class="num">1</td><td class="num">2</td><td class="num">3</td><td class="num">1</td><td class="num">2,67</td><td class="num">44,67</td></tr>
+                <tr><td>Jalan Dukuh Menanggal V B</td><td class="num">4</td><td class="num">5</td><td class="num">1</td><td class="num">2</td><td class="num">3</td><td class="num">1</td><td class="num">2,67</td><td class="num">44,67</td></tr>
+                <tr><td>Jalan Yos Sudarso</td><td class="num">4</td><td class="num">4</td><td class="num">1</td><td class="num">1</td><td class="num">3</td><td class="num">1</td><td class="num">2,33</td><td class="num">38,00</td></tr>
+                <tr><td>Jalan Raya Taman</td><td class="num">4</td><td class="num">5</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">2,17</td><td class="num">39,67</td></tr>
+                <tr><td>Jalan Taman Waru</td><td class="num">4</td><td class="num">5</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">2,17</td><td class="num">39,67</td></tr>
+                <tr><td>Jalan Menanggal Wisata</td><td class="num">4</td><td class="num">5</td><td class="num">1</td><td class="num">1</td><td class="num">3</td><td class="num">1</td><td class="num">2,50</td><td class="num">43,00</td></tr>
+                <tr><td>Jalan Letnan Jenderal Sutoyo</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1,00</td><td class="num">13,67</td></tr>
+                <tr><td>Jalan Wisata Menanggal</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">2</td><td class="num">1</td><td class="num">1</td><td class="num">1,17</td><td class="num">15,33</td></tr>
+                <tr><td>Jalan Letnan Jenderal Sutoyo (A)</td><td class="num">4</td><td class="num">4</td><td class="num">1</td><td class="num">1</td><td class="num">3</td><td class="num">1</td><td class="num">2,33</td><td class="num">38,00</td></tr>
+                <tr><td><strong>Bungurasih Timur</strong></td><td class="num">4</td><td class="num">5</td><td class="num">5</td><td class="num">2</td><td class="num">4</td><td class="num">1</td><td class="num">3,50</td><td class="num"><strong>53,00</strong></td></tr>
+                <tr><td>Jalan Taman Indah</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">2</td><td class="num">1</td><td class="num">1</td><td class="num">1,17</td><td class="num">15,33</td></tr>
+                <tr><td>Antar Penumpang</td><td class="num">4</td><td class="num">5</td><td class="num">1</td><td class="num">2</td><td class="num">3</td><td class="num">1</td><td class="num">2,67</td><td class="num">44,67</td></tr>
+                <tr><td>Jalan Dukuh Menanggal VI B</td><td class="num">4</td><td class="num">5</td><td class="num">1</td><td class="num">2</td><td class="num">3</td><td class="num">1</td><td class="num">2,67</td><td class="num">44,67</td></tr>
+                <tr><td>Jalan Dukuh Menanggal VI A</td><td class="num">4</td><td class="num">5</td><td class="num">1</td><td class="num">2</td><td class="num">3</td><td class="num">1</td><td class="num">2,67</td><td class="num">44,67</td></tr>
+                <tr><td>Jalan Dukuh Menanggal VI</td><td class="num">4</td><td class="num">5</td><td class="num">1</td><td class="num">2</td><td class="num">3</td><td class="num">1</td><td class="num">2,67</td><td class="num">44,67</td></tr>
+                <tr><td>Jalan Brigjend Katamso</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1,00</td><td class="num">13,67</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
+      </div>
     </section>
 
-    <!-- BAB III: HASIL ANALISIS & TABEL INTERAKTIF -->
-    <section id="hasil-analisis" class="py-16 bg-white border-t border-slate-200/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="mb-8">
-                <span class="text-xs font-bold uppercase tracking-widest text-itsLight">Bab III • Temuan Kuantitatif &amp; Spasial</span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Hasil Analisis TOD 3D</h2>
-            </div>
-
-            <!-- Tab Navigasi Dimensi -->
-            <div class="flex flex-wrap gap-2 mb-8 border-b border-slate-200 pb-4">
-                <button onclick="switchTab('diversity')" id="tab-diversity" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-bold bg-itsBlue text-white transition">
-                    1. Diversity (Entropy Index)
-                </button>
-                <button onclick="switchTab('design')" id="tab-design" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                    2. Design (Walkability Index)
-                </button>
-                <button onclick="switchTab('density')" id="tab-density" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                    3. Density (Dasymetric)
-                </button>
-            </div>
-
-            <!-- PANEL 1: DIVERSITY -->
-            <div id="panel-diversity" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-                    <div class="px-6 py-4 bg-slate-50 border-b border-slate-200">
-                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Tabel 3.3.1 Perhitungan Entropy Index Penggunaan Lahan</h3>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-xs sm:text-sm text-left">
-                            <thead class="bg-slate-100 text-slate-700 font-semibold">
-                                <tr>
-                                    <th class="px-4 py-3">Kategori Penggunaan Lahan</th>
-                                    <th class="px-4 py-3 text-right">Luas Primer (m²)</th>
-                                    <th class="px-4 py-3 text-right">P<sub>i</sub> Primer</th>
-                                    <th class="px-4 py-3 text-right">Luas Sekunder (m²)</th>
-                                    <th class="px-4 py-3 text-right">P<sub>i</sub> Sekunder</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-200">
-                                <tr>
-                                    <td class="px-4 py-2.5 font-medium">Badan Air</td>
-                                    <td class="px-4 py-2.5 text-right">7.950</td>
-                                    <td class="px-4 py-2.5 text-right">0,0144</td>
-                                    <td class="px-4 py-2.5 text-right">29.537</td>
-                                    <td class="px-4 py-2.5 text-right">0,0191</td>
-                                </tr>
-                                <tr>
-                                    <td class="px-4 py-2.5 font-medium">Badan Jalan</td>
-                                    <td class="px-4 py-2.5 text-right">12.402</td>
-                                    <td class="px-4 py-2.5 text-right">0,0225</td>
-                                    <td class="px-4 py-2.5 text-right">195.370</td>
-                                    <td class="px-4 py-2.5 text-right">0,1267</td>
-                                </tr>
-                                <tr>
-                                    <td class="px-4 py-2.5 font-medium">Kawasan Permukiman Perkotaan</td>
-                                    <td class="px-4 py-2.5 text-right">337.407</td>
-                                    <td class="px-4 py-2.5 text-right">0,6120</td>
-                                    <td class="px-4 py-2.5 text-right">861.546</td>
-                                    <td class="px-4 py-2.5 text-right">0,5585</td>
-                                </tr>
-                                <tr>
-                                    <td class="px-4 py-2.5 font-medium">Kawasan Peruntukan Industri</td>
-                                    <td class="px-4 py-2.5 text-right">33.114</td>
-                                    <td class="px-4 py-2.5 text-right">0,0601</td>
-                                    <td class="px-4 py-2.5 text-right">396.553</td>
-                                    <td class="px-4 py-2.5 text-right">0,2571</td>
-                                </tr>
-                                <tr>
-                                    <td class="px-4 py-2.5 font-medium">Kawasan Transportasi</td>
-                                    <td class="px-4 py-2.5 text-right">103.511</td>
-                                    <td class="px-4 py-2.5 text-right">0,1877</td>
-                                    <td class="px-4 py-2.5 text-right">-</td>
-                                    <td class="px-4 py-2.5 text-right">-</td>
-                                </tr>
-                                <tr>
-                                    <td class="px-4 py-2.5 font-medium">Ruang Terbuka Hijau (RTH)</td>
-                                    <td class="px-4 py-2.5 text-right">56.954</td>
-                                    <td class="px-4 py-2.5 text-right">0,1033</td>
-                                    <td class="px-4 py-2.5 text-right">59.480</td>
-                                    <td class="px-4 py-2.5 text-right">0,0386</td>
-                                </tr>
-                                <tr class="bg-slate-50 font-bold">
-                                    <td class="px-4 py-2.5">Total Luas</td>
-                                    <td class="px-4 py-2.5 text-right">551.337</td>
-                                    <td class="px-4 py-2.5 text-right">1,0000</td>
-                                    <td class="px-4 py-2.5 text-right">1.542.485</td>
-                                    <td class="px-4 py-2.5 text-right">1,0000</td>
-                                </tr>
-                                <tr class="bg-blue-50/70 font-bold text-itsBlue">
-                                    <td class="px-4 py-3">Nilai Entropy Index (LUM)</td>
-                                    <td colspan="2" class="px-4 py-3 text-center text-base">0,6499 (k = 6)</td>
-                                    <td colspan="2" class="px-4 py-3 text-center text-base">0,7068 (k = 5)</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-5 space-y-5">
-                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
-                        <h4 class="font-bold text-slate-900 mb-3">Grafik Proporsi Penggunaan Lahan (%)</h4>
-                        <canvas id="diversityChart" height="210"></canvas>
-                    </div>
-                    <div class="bg-emerald-50/70 border border-emerald-200 p-5 rounded-2xl text-sm text-slate-700 leading-relaxed">
-                        <strong class="text-emerald-900 block mb-1">Interpretasi Diversity:</strong>
-                        Kedua zona berada pada kategori keberagaman menengah–tinggi (&gt;0,60). Zona primer memuat 6 kategori lahan (termasuk kawasan transportasi sebesar 18,77%), namun permukiman masih sangat dominan (61,20%). Pada zona sekunder, proporsi permukiman (55,85%), industri (25,71%), dan badan jalan (12,67%) terdistribusi lebih merata sehingga indeks entropinya lebih tinggi (0,7068).
-                    </div>
-                </div>
-            </div>
-
-            <!-- PANEL 2: DESIGN (WALKABILITY) -->
-            <div id="panel-design" class="tab-panel hidden space-y-6">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-slate-50 p-6 rounded-2xl border border-slate-200">
-                    <div class="lg:col-span-8 space-y-2 text-sm text-slate-700">
-                        <h3 class="font-bold text-slate-900 text-base">Evaluasi 20 Segmen Jalan Kawasan Terminal Purabaya</h3>
-                        <p>
-                            Dari 20 segmen jalan yang diobservasi, <strong>19 segmen (95%)</strong> berstatus <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold text-xs">Not Walkable (&lt;50)</span> dan hanya <strong>1 segmen (5%)</strong> yakni <strong>Bungurasih Timur</strong> yang mencapai status <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold text-xs">Waiting to Walk (53,00)</span>.
-                        </p>
-                        <p>
-                            Rata-rata skor zona primer (0–400 m) adalah <strong>48,83</strong> (segmen Antar Penumpang &amp; Bungurasih Timur), sedangkan zona sekunder (400–800 m) memiliki rata-rata <strong>33,13</strong>.
-                        </p>
-                    </div>
-                    <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-2">
-                        <input type="text" id="searchRoad" onkeyup="filterWalkabilityTable()" placeholder="Cari nama segmen jalan..." 
-                               class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-itsBlue">
-                        <select id="filterStatus" onchange="filterWalkabilityTable()" 
-                                class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-itsBlue">
-                            <option value="ALL">Semua Status (20 Segmen)</option>
-                            <option value="Waiting to Walk">Waiting to Walk (1 Segmen)</option>
-                            <option value="Not Walkable">Not Walkable (19 Segmen)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-                    <div class="overflow-x-auto max-h-[460px]">
-                        <table class="w-full text-xs sm:text-sm text-left" id="walkabilityTable">
-                            <thead class="bg-slate-100 text-slate-700 font-semibold sticky top-0">
-                                <tr>
-                                    <th class="px-4 py-3">Segmen Jalan</th>
-                                    <th class="px-3 py-3 text-center" title="Perawatan & Kebersihan">WI_1</th>
-                                    <th class="px-3 py-3 text-center" title="Permukaan Jalur">WI_2</th>
-                                    <th class="px-3 py-3 text-center" title="Penyeberangan">WI_3</th>
-                                    <th class="px-3 py-3 text-center" title="Fasilitas Pendukung">WI_4</th>
-                                    <th class="px-3 py-3 text-center" title="Hambatan Jalur">WI_5</th>
-                                    <th class="px-3 py-3 text-center" title="Infrastruktur Disabilitas">WI_6</th>
-                                    <th class="px-3 py-3 text-right">Rata-rata</th>
-                                    <th class="px-4 py-3 text-right">Final Score</th>
-                                    <th class="px-4 py-3 text-center">Kategori</th>
-                                </tr>
-                            </thead>
-                            <tbody id="walkabilityBody" class="divide-y divide-slate-200">
-                                <!-- Diisi otomatis oleh JavaScript -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- PANEL 3: DENSITY -->
-            <div id="panel-density" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-                    <div class="px-6 py-4 bg-slate-50 border-b border-slate-200">
-                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Tabel 3.3.3 Ringkasan Analisis Dasymetric</h3>
-                    </div>
-                    <table class="w-full text-sm text-left">
-                        <thead class="bg-slate-100 text-slate-700 font-semibold">
-                            <tr>
-                                <th class="px-5 py-3">Parameter Pengamatan</th>
-                                <th class="px-5 py-3 text-right">Zona Primer</th>
-                                <th class="px-5 py-3 text-right">Zona Sekunder</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-200">
-                            <tr>
-                                <td class="px-5 py-3 font-medium">Radius Pengamatan</td>
-                                <td class="px-5 py-3 text-right">0–400 m</td>
-                                <td class="px-5 py-3 text-right">400–800 m</td>
-                            </tr>
-                            <tr>
-                                <td class="px-5 py-3 font-medium">Jumlah Data (Piksel)</td>
-                                <td class="px-5 py-3 text-right">57</td>
-                                <td class="px-5 py-3 text-right">158</td>
-                            </tr>
-                            <tr class="bg-sky-50/70 font-bold text-itsBlue">
-                                <td class="px-5 py-3">Rata-rata Hasil Perhitungan</td>
-                                <td class="px-5 py-3 text-right">0,531</td>
-                                <td class="px-5 py-3 text-right">0,612</td>
-                            </tr>
-                            <tr>
-                                <td class="px-5 py-3 font-medium">Nilai Tertinggi</td>
-                                <td class="px-5 py-3 text-right">1,416</td>
-                                <td class="px-5 py-3 text-right">3,210</td>
-                            </tr>
-                            <tr>
-                                <td class="px-5 py-3 font-medium">Nilai Terendah</td>
-                                <td class="px-5 py-3 text-right">0</td>
-                                <td class="px-5 py-3 text-right">0</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="lg:col-span-6 space-y-5">
-                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
-                        <h4 class="font-bold text-slate-900 mb-3">Perbandingan Rata-rata &amp; Nilai Maksimum Dasymetric</h4>
-                        <canvas id="densityChart" height="190"></canvas>
-                    </div>
-                    <div class="bg-sky-50/80 border border-sky-200 p-5 rounded-2xl text-sm text-slate-700 leading-relaxed">
-                        <strong class="text-sky-950 block mb-1">Interpretasi Density:</strong>
-                        Zona sekunder (400–800 m) memiliki nilai rata-rata kepadatan (0,612) dan nilai puncak (3,210) yang lebih tinggi dibandingkan zona primer (rata-rata 0,531). Hal ini disebabkan area inti 0–400 m banyak ditempati oleh tapak fisik Terminal Purabaya dan prasarana jalan regional, sementara permukiman padat penduduk terkonsentrasi di cincin luar.
-                    </div>
-                </div>
-            </div>
-        </div>
+    <!-- EMBED PETA QGIS2WEB -->
+    <section class="qgis-box" id="qgis-layer">
+      <div class="ribbon">Peta Hasil Ekspor QGIS2Web</div>
+      <p class="muted-text" style="margin-top: 0;">
+        Arahkan ke path file <code>index.html</code> hasil ekspor QGIS2Web di repository kamu (misalnya di dalam folder <code>qgis2web_2026_12_16-02_30_04_257978/...</code>), lalu klik <strong>Muat Peta</strong> bila ingin mengganti path secara langsung.
+      </p>
+      <div class="qgis-controls">
+        <input
+          type="text"
+          id="qgis-path-input"
+          value="./qgis2web_2026_12_16-02_30_04_257978/qgis2web_2026_12_16-02_30_04_257978/index.html"
+          aria-label="Path file index.html QGIS2Web"
+        />
+        <button type="button" class="btn-apply" onclick="applyQgisPath()">Muat Peta</button>
+      </div>
+      <iframe
+        id="qgis-iframe"
+        class="qgis-iframe"
+        src="./qgis2web_2026_12_16-02_30_04_257978/qgis2web_2026_12_16-02_30_04_257978/index.html"
+        title="Peta QGIS2Web Kawasan Terminal Purabaya"
+        loading="lazy"
+      ></iframe>
     </section>
 
-    <!-- BAB IV: KESIMPULAN & REKOMENDASI -->
-    <section id="kesimpulan" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="mb-10">
-            <span class="text-xs font-bold uppercase tracking-widest text-itsLight">Bab IV • Sintesis &amp; Arahan Penataan</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Kesimpulan &amp; Rekomendasi Pengembangan</h2>
-        </div>
+    <!-- KESIMPULAN & REKOMENDASI -->
+    <section class="bottom-grid" id="penutup">
+      <div class="glass-card">
+        <div class="ribbon">Kesimpulan</div>
+        <ul>
+          <li><strong>Diversity:</strong> Zona primer memperoleh indeks entropi <strong>0,6499</strong> dan zona sekunder <strong>0,7068</strong> (keduanya cukup baik/menengah-tinggi), namun masih didominasi permukiman perkotaan sehingga perlu variasi fungsi kawasan lebih lanjut.</li>
+          <li><strong>Design:</strong> Dari 20 segmen jalan, <strong>19 segmen (95%)</strong> masuk <em>Not Walkable</em> dan <strong>1 segmen (5%)</strong>, yaitu Bungurasih Timur (<strong>53,00</strong>), masuk <em>Waiting to Walk</em>; tidak ada yang <em>Walkable</em>. Rata-rata nilai akhir zona primer <strong>48,83</strong> dan zona sekunder <strong>33,13</strong> (keseluruhan <strong>34,70</strong>).</li>
+          <li><strong>Density:</strong> Rata-rata kepadatan dasymetric zona sekunder (<strong>0,612</strong>; 158 piksel) lebih tinggi dibanding zona primer (<strong>0,531</strong>; 57 piksel), menunjukkan kepadatan tidak selalu paling tinggi tepat di dekat terminal.</li>
+        </ul>
+      </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <!-- Kesimpulan -->
-            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">4.1 Kesimpulan Utama</h3>
-                <p class="text-sm text-slate-600 leading-relaxed">
-                    Secara keseluruhan, kawasan Terminal Purabaya telah memiliki <strong>keberagaman fungsi lahan (Diversity)</strong> yang cukup baik (0,6499 di zona primer dan 0,7068 di zona sekunder) serta karakteristik <strong>kepadatan (Density)</strong> yang tinggi pada zona penyangga (0,612).
-                </p>
-                <p class="text-sm text-slate-600 leading-relaxed">
-                    Namun, dimensi <strong>Design (Walkability)</strong> menjadi permasalahan paling krusial karena 95% segmen jalan masih berstatus <em>Not Walkable</em> (rata-rata skor 34,70), terutama akibat minimnya fasilitas penyeberangan aman, fasilitas pendukung pejalan kaki, dan infrastruktur ramah disabilitas.
-                </p>
-            </div>
-
-            <!-- Rekomendasi -->
-            <div class="bg-itsBlue text-white p-6 sm:p-8 rounded-2xl shadow-sm space-y-4">
-                <h3 class="text-lg font-bold text-amber-300 border-b border-white/15 pb-3">4.2 Rekomendasi Prioritas TOD</h3>
-                <ul class="space-y-3 text-sm text-slate-100 leading-relaxed">
-                    <li>
-                        <strong class="text-sky-300">1. Revitalisasi Jalur Pedestrian (Design):</strong> Prioritas perbaikan trotoar, penyediaan <em>zebra cross</em>/JPO layak, penerangan jalan, peneduh, bebas hambatan PKL/parkir liar, serta <em>guiding block</em> dan <em>ramp</em> disabilitas pada kedua zona.
-                    </li>
-                    <li>
-                        <strong class="text-sky-300">2. Penguatan Fungsi Campuran (Diversity):</strong> Mendorong fungsi perdagangan, jasa, pelayanan umum, dan RTH yang terintegrasi dengan simpul transit agar mengurangi dominasi peruntukan tunggal.
-                    </li>
-                    <li>
-                        <strong class="text-sky-300">3. Penataan Kepadatan Terpadu (Density):</strong> Mengimbangi tingginya kepadatan penduduk di zona sekunder dengan peningkatan aksesibilitas angkutan pengumpan (<em>feeder</em>) dan jalur jalan kaki langsung menuju terminal.
-                    </li>
-                </ul>
-            </div>
-        </div>
+      <div class="glass-card">
+        <div class="ribbon">Rekomendasi</div>
+        <ul>
+          <li><strong>Diversity:</strong> Mendorong fungsi lahan lebih beragam (perdagangan, jasa, pelayanan umum, dan RTH) terutama pada area dominasi permukiman dan industri, serta mendukung fungsi transportasi di zona primer.</li>
+          <li><strong>Design:</strong> Meningkatkan kualitas jalur pedestrian terutama di zona sekunder melalui perawatan/permukaan trotoar, penyeberangan aman, penerangan, bangku/tempat sampah/peneduh, jalur bebas hambatan, serta fasilitas disabilitas.</li>
+          <li><strong>Density &amp; Terpadu:</strong> Menyesuaikan intensitas ruang dengan persebaran penduduk/bangunan, fasilitas umum, ruang terbuka, KDB/KLB, serta koordinasi terpadu lintas batas Sidoarjo–Surabaya.</li>
+        </ul>
+      </div>
     </section>
+  </div>
 
-    <!-- FOOTER -->
-    <footer class="bg-slate-900 text-slate-400 py-10 border-t border-slate-800 text-xs sm:text-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
-            <div>
-                <p class="font-bold text-white text-base">Departemen Perencanaan Wilayah dan Kota — ITS Surabaya</p>
-                <p class="mt-1">Dosen Pembimbing: Siti Nurlaela, S.T., M.COM., Ph.D. &amp; Caesaryo Arif Wibowo, S.PWK., M.PWK.</p>
-                <p class="mt-1 text-slate-500">Tim Penyusun: Mochammad Rheza Adi Putra, Desita Eka Putri, Nailassyra Ramadhani, Putri Balqis Yuseva B., Flora Azizan Rimra (2026)</p>
-            </div>
-            <div class="text-left sm:text-right">
-                <span class="inline-block px-3 py-1 rounded-lg bg-slate-800 text-slate-300 font-medium">
-                    Tugas Besar Sistem Transportasi (B)
-                </span>
-            </div>
-        </div>
-    </footer>
+  <footer>
+    Departemen Perencanaan Wilayah dan Kota • FTSPK • ITS • Laporan Sistem Transportasi (B), 2026
+  </footer>
 
-    <!-- JAVASCRIPT INTERAKTIVITAS & DATA TABEL -->
-    <script>
-        // Data Tabel 3.3.3 Walkability Index (20 Segmen Jalan)
-        const walkabilityData = [
-            { name: "Bungurasih Timur", wi1: 4, wi2: 5, wi3: 5, wi4: 2, wi5: 4, wi6: 1, avg: "3,50", score: 53.00, status: "Waiting to Walk" },
-            { name: "Jalan Dukuh Menanggal", wi1: 4, wi2: 5, wi3: 1, wi4: 2, wi5: 3, wi6: 1, avg: "2,67", score: 44.67, status: "Not Walkable" },
-            { name: "Jalan Dukuh Menanggal V A", wi1: 4, wi2: 5, wi3: 1, wi4: 2, wi5: 3, wi6: 1, avg: "2,67", score: 44.67, status: "Not Walkable" },
-            { name: "Jalan Dukuh Menanggal V", wi1: 4, wi2: 5, wi3: 1, wi4: 2, wi5: 3, wi6: 1, avg: "2,67", score: 44.67, status: "Not Walkable" },
-            { name: "Jalan Dukuh Menanggal V B", wi1: 4, wi2: 5, wi3: 1, wi4: 2, wi5: 3, wi6: 1, avg: "2,67", score: 44.67, status: "Not Walkable" },
-            { name: "Antar Penumpang", wi1: 4, wi2: 5, wi3: 1, wi4: 2, wi5: 3, wi6: 1, avg: "2,67", score: 44.67, status: "Not Walkable" },
-            { name: "Jalan Dukuh Menanggal VI B", wi1: 4, wi2: 5, wi3: 1, wi4: 2, wi5: 3, wi6: 1, avg: "2,67", score: 44.67, status: "Not Walkable" },
-            { name: "Jalan Dukuh Menanggal VI A", wi1: 4, wi2: 5, wi3: 1, wi4: 2, wi5: 3, wi6: 1, avg: "2,67", score: 44.67, status: "Not Walkable" },
-            { name: "Jalan Dukuh Menanggal VI", wi1: 4, wi2: 5, wi3: 1, wi4: 2, wi5: 3, wi6: 1, avg: "2,67", score: 44.67, status: "Not Walkable" },
-            { name: "Jalan Menanggal Wisata", wi1: 4, wi2: 5, wi3: 1, wi4: 1, wi5: 3, wi6: 1, avg: "2,50", score: 43.00, status: "Not Walkable" },
-            { name: "Jalan Raya Taman", wi1: 4, wi2: 5, wi3: 1, wi4: 1, wi5: 1, wi6: 1, avg: "2,17", score: 39.67, status: "Not Walkable" },
-            { name: "Jalan Taman Waru", wi1: 4, wi2: 5, wi3: 1, wi4: 1, wi5: 1, wi6: 1, avg: "2,17", score: 39.67, status: "Not Walkable" },
-            { name: "Jalan Yos Sudarso", wi1: 4, wi2: 4, wi3: 1, wi4: 1, wi5: 3, wi6: 1, avg: "2,33", score: 38.00, status: "Not Walkable" },
-            { name: "Jalan Letnan Jenderal Sutoyo (A)", wi1: 4, wi2: 4, wi3: 1, wi4: 1, wi5: 3, wi6: 1, avg: "2,33", score: 38.00, status: "Not Walkable" },
-            { name: "Jalan Wisata Menanggal", wi1: 1, wi2: 1, wi3: 1, wi4: 2, wi5: 1, wi6: 1, avg: "1,17", score: 15.33, status: "Not Walkable" },
-            { name: "Jalan Taman Indah", wi1: 1, wi2: 1, wi3: 1, wi4: 2, wi5: 1, wi6: 1, avg: "1,17", score: 15.33, status: "Not Walkable" },
-            { name: "Jalan Joyoboyo", wi1: 1, wi2: 1, wi3: 1, wi4: 1, wi5: 1, wi6: 1, avg: "1,00", score: 13.67, status: "Not Walkable" },
-            { name: "Jalan Siwalankerto 3 A", wi1: 1, wi2: 1, wi3: 1, wi4: 1, wi5: 1, wi6: 1, avg: "1,00", score: 13.67, status: "Not Walkable" },
-            { name: "Jalan Letnan Jenderal Sutoyo", wi1: 1, wi2: 1, wi3: 1, wi4: 1, wi5: 1, wi6: 1, avg: "1,00", score: 13.67, status: "Not Walkable" },
-            { name: "Jalan Brigjend Katamso", wi1: 1, wi2: 1, wi3: 1, wi4: 1, wi5: 1, wi6: 1, avg: "1,00", score: 13.67, status: "Not Walkable" }
-        ];
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script>
+    const purabaya = [-7.3418, 112.7209];
+    const osmTileUrl = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+    const osmAttr = "&copy; OpenStreetMap contributors";
 
-        function renderWalkabilityTable(data) {
-            const tbody = document.getElementById('walkabilityBody');
-            tbody.innerHTML = '';
-            data.forEach(row => {
-                const badgeClass = row.status === 'Waiting to Walk' 
-                    ? 'bg-amber-100 text-amber-800 border border-amber-200' 
-                    : 'bg-rose-100 text-rose-800 border border-rose-200';
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-50 transition';
-                tr.innerHTML = `
-                    <td class="px-4 py-2.5 font-semibold text-slate-800">${row.name}</td>
-                    <td class="px-3 py-2.5 text-center">${row.wi1}</td>
-                    <td class="px-3 py-2.5 text-center">${row.wi2}</td>
-                    <td class="px-3 py-2.5 text-center">${row.wi3}</td>
-                    <td class="px-3 py-2.5 text-center">${row.wi4}</td>
-                    <td class="px-3 py-2.5 text-center">${row.wi5}</td>
-                    <td class="px-3 py-2.5 text-center">${row.wi6}</td>
-                    <td class="px-3 py-2.5 text-right text-slate-600">${row.avg}</td>
-                    <td class="px-4 py-2.5 text-right font-bold text-slate-900">${row.score.toFixed(2).replace('.', ',')}</td>
-                    <td class="px-4 py-2.5 text-center">
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">${row.status}</span>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
+    function applyQgisPath() {
+      const val = document.getElementById("qgis-path-input").value.trim();
+      if (val) {
+        document.getElementById("qgis-iframe").src = val;
+      }
+    }
 
-        function filterWalkabilityTable() {
-            const query = document.getElementById('searchRoad').value.toLowerCase();
-            const status = document.getElementById('filterStatus').value;
-            const filtered = walkabilityData.filter(item => {
-                const matchName = item.name.toLowerCase().includes(query);
-                const matchStatus = status === 'ALL' || item.status === status;
-                return matchName && matchStatus;
-            });
-            renderWalkabilityTable(filtered);
-        }
+    function createCircleMap(elementId, zoomLevel, statusElementId) {
+      const m = L.map(elementId, {
+        zoomControl: true,
+        attributionControl: false
+      }).setView(purabaya, zoomLevel);
 
-        // Tab Switcher
-        function switchTab(tabName) {
-            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('bg-itsBlue', 'text-white');
-                btn.classList.add('bg-slate-100', 'text-slate-700');
-            });
+      L.tileLayer(osmTileUrl, { maxZoom: 19, attribution: osmAttr }).addTo(m);
 
-            document.getElementById(`panel-${tabName}`).classList.remove('hidden');
-            const activeBtn = document.getElementById(`tab-${tabName}`);
-            activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
-            activeBtn.classList.add('bg-itsBlue', 'text-white');
-        }
+      const setStatus = (msg) => {
+        const el = document.getElementById(statusElementId);
+        if (el) el.innerHTML = msg;
+      };
 
-        // Render Charts & Tables on Load
-        document.addEventListener('DOMContentLoaded', () => {
-            renderWalkabilityTable(walkabilityData);
+      const c800 = L.circle(purabaya, {
+        radius: 800,
+        color: "#dc2626",
+        fillColor: "#fca5a5",
+        fillOpacity: 0.14,
+        weight: 2
+      }).addTo(m);
+      c800.bindPopup("<strong>Radius 800 m (Zona Sekunder)</strong>");
+      c800.on("click", () => {
+        setStatus("<strong>Zona Sekunder (400–800 m):</strong> Entropy Index 0,7068 • Rata-rata Walkability 33,13 • Rata-rata Dasymetric 0,612.");
+      });
 
-            // Chart 1: Diversity Land Use Comparison
-            const ctxDiv = document.getElementById('diversityChart').getContext('2d');
-            new Chart(ctxDiv, {
-                type: 'bar',
-                data: {
-                    labels: ['Permukiman', 'Industri', 'Transportasi', 'Badan Jalan', 'RTH', 'Badan Air'],
-                    datasets: [
-                        {
-                            label: 'Zona Primer (0–400 m) %',
-                            data: [61.20, 6.01, 18.77, 2.25, 10.33, 1.44],
-                            backgroundColor: '#003876',
-                            borderRadius: 6
-                        },
-                        {
-                            label: 'Zona Sekunder (400–800 m) %',
-                            data: [55.85, 25.71, 0, 12.67, 3.86, 1.91],
-                            backgroundColor: '#0095D9',
-                            borderRadius: 6
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    plugins: { legend: { position: 'bottom' } },
-                    scales: { y: { beginAtZero: true, title: { display: true, text: 'Persentase (%)' } } }
-                }
-            });
+      const c400 = L.circle(purabaya, {
+        radius: 400,
+        color: "#2563eb",
+        fillColor: "#93c5fd",
+        fillOpacity: 0.22,
+        weight: 2
+      }).addTo(m);
+      c400.bindPopup("<strong>Radius 400 m (Zona Primer)</strong>");
+      c400.on("click", () => {
+        setStatus("<strong>Zona Primer (0–400 m):</strong> Entropy Index 0,6499 • Rata-rata Walkability 48,83 • Rata-rata Dasymetric 0,531.");
+      });
 
-            // Chart 2: Density Dasymetric Comparison
-            const ctxDen = document.getElementById('densityChart').getContext('2d');
-            new Chart(ctxDen, {
-                type: 'bar',
-                data: {
-                    labels: ['Rata-rata Kepadatan', 'Nilai Maksimum'],
-                    datasets: [
-                        {
-                            label: 'Zona Primer (0–400 m)',
-                            data: [0.531, 1.416],
-                            backgroundColor: '#003876',
-                            borderRadius: 6
-                        },
-                        {
-                            label: 'Zona Sekunder (400–800 m)',
-                            data: [0.612, 3.210],
-                            backgroundColor: '#10b981',
-                            borderRadius: 6
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    plugins: { legend: { position: 'bottom' } },
-                    scales: { y: { beginAtZero: true } }
-                }
-            });
-        });
-    </script>
+      const mk = L.marker(purabaya).addTo(m);
+      mk.bindPopup("<strong>Terminal Purabaya</strong><br/>Bungurasih, Waru, Sidoarjo");
+      mk.on("click", () => {
+        setStatus("<strong>Terminal Penumpang Tipe A Purabaya:</strong> Simpul transit utama kawasan studi.");
+      });
+
+      return { map: m, setStatus };
+    }
+
+    // 1. Peta Lingkaran Density
+    const dCtx = createCircleMap("map-density", 14, "status-density");
+    const peakDensity = L.circle([-7.3372, 112.7236], {
+      radius: 135,
+      color: "#6d28d9",
+      fillColor: "#a78bfa",
+      fillOpacity: 0.36,
+      weight: 2
+    }).addTo(dCtx.map);
+    peakDensity.bindPopup("<strong>Dasymetric Zona Sekunder</strong><br/>Rata-rata: 0,612 • Maks: 3,210");
+    peakDensity.on("click", () => {
+      dCtx.setStatus("<strong>Dasymetric Zona Sekunder (158 piksel):</strong> Rata-rata <strong>0,612</strong>, nilai tertinggi <strong>3,210</strong> (lebih tinggi dari rata-rata zona primer <strong>0,531</strong>).");
+    });
+
+    // 2. Peta Lingkaran Diversity
+    const divCtx = createCircleMap("map-diversity", 14, "status-diversity");
+    const divPrimer = L.circle(purabaya, {
+      radius: 400,
+      color: "#0284c7",
+      fillColor: "#38bdf8",
+      fillOpacity: 0.24,
+      weight: 2
+    }).addTo(divCtx.map);
+    divPrimer.bindPopup("<strong>Entropy Index Primer (0–400 m)</strong><br/>LUM = 0,6499 (k = 6, Luas 551.337 m²)");
+    divPrimer.on("click", () => {
+      divCtx.setStatus("<strong>Entropy Index Zona Primer (0–400 m):</strong> <strong>0,6499</strong> (<em>k</em> = 6, luas 551.337 m², dominasi permukiman 61,20% &amp; transportasi 18,77%).");
+    });
+
+    // 3. Peta Lingkaran Design (Walkability)
+    const desCtx = createCircleMap("map-design", 15, "status-design");
+    const lBT = L.polyline([[-7.3435, 112.7185], [-7.3446, 112.7205]], {
+      color: "#2563eb",
+      weight: 5
+    }).addTo(desCtx.map);
+    lBT.bindPopup("<strong>Bungurasih Timur</strong><br/>Final Score: 53,00 (Waiting to Walk)");
+    lBT.on("click", () => {
+      desCtx.setStatus("<strong>Bungurasih Timur:</strong> Final Score <strong>53,00</strong> (<em>Waiting to Walk</em>, satu-satunya segmen di kategori ini).");
+    });
+
+    const lJoyo = L.polyline([[-7.3355, 112.7235], [-7.3385, 112.7242]], {
+      color: "#dc2626",
+      weight: 5
+    }).addTo(desCtx.map);
+    lJoyo.bindPopup("<strong>Jl. Joyoboyo</strong><br/>Final Score: 13,67 (Not Walkable)");
+    lJoyo.on("click", () => {
+      desCtx.setStatus("<strong>Jl. Joyoboyo:</strong> Final Score <strong>13,67</strong> (<em>Not Walkable</em>, skor terendah bersama Jl. Siwalankerto 3 A, Jl. Letjen Sutoyo, dan Jl. Brigjend Katamso).");
+    });
+  </script>
 </body>
 </html>
