@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WebGIS TOD 3D Terminal Purabaya — QGIS2Web</title>
+  <title>Peta Interaktif TOD 3D — Terminal Purabaya</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
@@ -143,13 +143,13 @@
       top: 12px;
       left: 12px;
       z-index: 15;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(148, 163, 184, 0.25);
       color: #e2e8f0;
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 500;
       display: flex;
       align-items: center;
@@ -259,6 +259,19 @@
 
     .tab-view[hidden] { display: none; }
 
+    .guide-banner {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+
+    .guide-banner strong { color: var(--accent); }
+
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
 
     .kpi-card {
@@ -279,9 +292,10 @@
       padding: 13px;
     }
 
-    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
     .card-kicker { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 700; }
     .card-title { font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 6px; }
+    .card-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 10px; }
 
     .pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid transparent; }
     .pill-bad { background: rgba(244, 63, 94, 0.16); color: #fda4af; border-color: rgba(244, 63, 94, 0.45); }
@@ -319,7 +333,7 @@
 
     table.kv-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     table.kv-table tr:not(:last-child) td { border-bottom: 1px solid rgba(148, 163, 184, 0.1); }
-    table.kv-table td { padding: 6px 2px; vertical-align: top; }
+    table.kv-table td { padding: 6.5px 2px; vertical-align: top; }
     table.kv-table td:first-child { color: var(--text-muted); padding-right: 10px; }
     table.kv-table td:last-child { text-align: right; font-weight: 600; color: #f1f5f9; font-variant-numeric: tabular-nums; }
 
@@ -380,6 +394,13 @@
       display: block;
     }
 
+    .legend-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+
     @media (max-width: 960px) {
       .app-shell { height: auto; min-height: 100vh; overflow: visible; }
       .workspace { grid-template-columns: 1fr; height: auto; }
@@ -396,7 +417,7 @@
         <div class="brand-badge" aria-hidden="true">TOD</div>
         <div class="brand-text">
           <div class="brand-title">Peta Interaktif TOD 3D — Terminal Purabaya</div>
-          <div class="brand-sub">Bungurasih (Waru, Sidoarjo &amp; Gayungan, Surabaya) • QGIS2Web</div>
+          <div class="brand-sub">Bungurasih (Waru, Sidoarjo &amp; Gayungan, Surabaya) • Mudah Dibaca</div>
         </div>
       </div>
 
@@ -428,20 +449,20 @@
           <div class="fallback-box">
             <h2>File Peta QGIS2Web Tidak Ditemukan di Path Bawaan (404)</h2>
             <p>
-              Penyebab umum <strong>404</strong>: nama folder di GitHub kamu berbeda (misalnya ada spasi/huruf besar/kecil berbeda dari <code>qgis2web_2026_12_16-02_30_04_257978</code>) atau folder berada di dalam subfolder lain. Masukkan path folder/file <code>index.html</code> peta di bawah lalu klik <strong>Coba Path</strong>:
+              Nama folder di GitHub mungkin berbeda atau berada di subfolder lain. Masukkan path file <code>index.html</code> peta di bawah lalu klik <strong>Coba Path</strong>:
             </p>
             <div class="path-tester">
               <input
                 type="text"
                 id="customMapPathInput"
                 class="control-input"
-                value="./qgis2web_2026_12_16-02_30_04_257978/qgis2web_2026_12_16-02_30_04_257978/index.html"
+                value="./qgis2web_2026_12_16-02_30_04_257978/index.html"
                 aria-label="Path file index.html peta QGIS2Web"
               />
               <button type="button" class="btn btn-primary" onclick="tryCustomMapPath()">Coba Path</button>
             </div>
             <p style="margin-bottom:0;">
-              <strong>Cek di GitHub:</strong> buka folder peta di repo <code>Sistrans</code>, pastikan file <code>index.html</code> ada di dalamnya, lalu salin URL relatifnya (contoh: <code>./nama_folder_kamu/index.html</code>).
+              <strong>Tips:</strong> pastikan path menunjuk ke file <code>index.html</code> yang berada di dalam folder hasil ekspor <code>qgis2web</code>.
             </p>
           </div>
         </div>
@@ -450,67 +471,74 @@
       <aside class="inspector" id="inspectorPanel" aria-label="Panel Informasi TOD 3D">
         <div class="panel-tabs" role="tablist" aria-label="Mode informasi">
           <button type="button" role="tab" id="tab-fitur" class="panel-tab" aria-selected="true" aria-controls="view-fitur" onclick="switchPanelTab('fitur')">
-            Fitur &amp; Zona
+            Ringkasan &amp; Zona
           </button>
           <button type="button" role="tab" id="tab-jalan" class="panel-tab" aria-selected="false" aria-controls="view-jalan" onclick="switchPanelTab('jalan')">
             Jalan (20)
           </button>
           <button type="button" role="tab" id="tab-metrik" class="panel-tab" aria-selected="false" aria-controls="view-metrik" onclick="switchPanelTab('metrik')">
-            Metrik 3D
+            Penjelasan Indikator
           </button>
         </div>
 
         <div class="panel-scroll">
           <div id="view-fitur" class="tab-view" role="tabpanel" aria-labelledby="tab-fitur">
+            <div class="guide-banner">
+              <strong>Cara membaca cepat:</strong> Klik langsung fitur di peta atau pilih <strong>Radius 400 m</strong> / <strong>Radius 800 m</strong> di bawah untuk melihat arti skor kesiapan kawasan berorientasi transit (TOD) di sekitar Terminal Purabaya.
+            </div>
+
             <div class="kpi-grid" style="margin-bottom:12px;">
               <div class="kpi-card">
-                <div class="kpi-label">Kesesuaian 400 m</div>
+                <div class="kpi-label">Radius Inti (400 m)</div>
                 <div class="kpi-val" style="color:#fcd34d;">51%</div>
-                <div class="kpi-sub">Sedang (Skor 0,51)</div>
+                <div class="kpi-sub">Kesesuaian Sedang (0,51)</div>
               </div>
               <div class="kpi-card">
-                <div class="kpi-label">Kesesuaian 800 m</div>
+                <div class="kpi-label">Radius Penyangga (800 m)</div>
                 <div class="kpi-val" style="color:#fda4af;">47%</div>
-                <div class="kpi-sub">Rendah (Skor 0,47)</div>
+                <div class="kpi-sub">Kesesuaian Rendah (0,47)</div>
               </div>
             </div>
 
             <div class="card" style="margin-bottom:12px;">
-              <div class="card-kicker">Pilih Cepat Zona &amp; Fitur</div>
+              <div class="card-kicker">Pilih Zona atau Ruas Jalan</div>
               <div class="quick-zones" style="margin-top:8px;">
                 <button type="button" class="zone-btn" id="btn-primer" onclick="selectZone('primer')">
-                  <strong>Radius 400 m</strong>
-                  <span>Primer • 51% (Sedang)</span>
+                  <strong>Zona Primer (0–400 m)</strong>
+                  <span>51% • Cukup siap (Sedang)</span>
                 </button>
                 <button type="button" class="zone-btn" id="btn-sekunder" onclick="selectZone('sekunder')">
-                  <strong>Radius 800 m</strong>
-                  <span>Sekunder • 47% (Rendah)</span>
+                  <strong>Zona Sekunder (400–800 m)</strong>
+                  <span>47% • Perlu benahi (Rendah)</span>
                 </button>
               </div>
 
-              <label for="quickFeatureSelect" class="field-label">Atau Pilih Segmen Jalan / Ringkasan</label>
+              <label for="quickFeatureSelect" class="field-label">Pilih Tampilan Cepat</label>
               <select id="quickFeatureSelect" class="control-select" onchange="handleQuickSelect(this.value)">
-                <option value="overview">Ringkasan Kesesuaian TOD 3D</option>
-                <option value="zone:primer">Zona Primer (0–400 m)</option>
-                <option value="zone:sekunder">Zona Sekunder (400–800 m)</option>
+                <option value="overview">Gambaran Umum Kawasan TOD</option>
+                <option value="zone:primer">Zona Primer (Radius 0–400 m)</option>
+                <option value="zone:sekunder">Zona Sekunder (Radius 400–800 m)</option>
               </select>
             </div>
 
             <div class="card" id="activeDetailCard" aria-live="polite">
               <div class="card-header">
-                <span class="card-kicker" id="detailKicker">Rekapitulasi TOD</span>
+                <span class="card-kicker" id="detailKicker">Gambaran Umum</span>
                 <span id="detailPillSlot"></span>
               </div>
               <div class="card-title" id="detailTitle">Terminal Purabaya (Bungurasih)</div>
+              <p class="card-desc" id="detailSummary">
+                Kawasan inti (0–400 m) berada pada kategori Sedang (51%), sedangkan area penyangga (400–800 m) berada pada kategori Rendah (47%) karena kepadatan dan kenyamanan berjalan kaki di sebagian ruas masih perlu ditingkatkan.
+              </p>
               <table class="kv-table" id="detailTable">
                 <tbody>
-                  <tr><td>Skor Akhir (400 m / 800 m)</td><td>0,51 (51%) / 0,47 (47%)</td></tr>
-                  <tr><td>Kategori Kesesuaian</td><td>Sedang / Rendah</td></tr>
-                  <tr><td>Density (400 m / 800 m)</td><td>0,37 / 0,19</td></tr>
-                  <tr><td>Design (400 m / 800 m)</td><td>0,50 / 0,52</td></tr>
-                  <tr><td>Diversity / LUM (400 m / 800 m)</td><td>0,64 (0,6499) / 0,70 (0,7068)</td></tr>
-                  <tr><td>Dasymetric Avg (Primer / Sekunder)</td><td>0,531 / 0,612</td></tr>
-                  <tr><td>Walkability Avg (20 Ruas)</td><td>34,70 (95% Not Walkable)</td></tr>
+                  <tr><td>Skor Kesesuaian (400 m / 800 m)</td><td>0,51 (51%) / 0,47 (47%)</td></tr>
+                  <tr><td>Tingkat Kesiapan TOD</td><td>Sedang / Rendah</td></tr>
+                  <tr><td>Kepadatan / Density (400 m / 800 m)</td><td>0,37 / 0,19</td></tr>
+                  <tr><td>Rancangan &amp; Jalur / Design (400 m / 800 m)</td><td>0,50 / 0,52</td></tr>
+                  <tr><td>Keberagaman Lahan / LUM (400 m / 800 m)</td><td>0,64 (0,6499) / 0,70 (0,7068)</td></tr>
+                  <tr><td>Rata-rata Kepadatan Dasimetrik</td><td>0,531 / 0,612</td></tr>
+                  <tr><td>Rata-rata Walkability (20 Jalan)</td><td>34,70 (19 dari 20 Not Walkable)</td></tr>
                 </tbody>
               </table>
               <div class="raw-popup-box" id="rawPopupBox"></div>
@@ -519,8 +547,11 @@
 
           <div id="view-jalan" class="tab-view" role="tabpanel" aria-labelledby="tab-jalan" hidden>
             <div class="card">
-              <div class="card-kicker">Design • Walkability Index (20 Ruas)</div>
-              <div style="display:grid; grid-template-columns: 1fr auto; gap:7px; margin-top:8px;">
+              <div class="card-kicker">Kenyamanan Pejalan Kaki • 20 Ruas Jalan</div>
+              <p class="card-desc" style="margin-top:4px;">
+                Klik salah satu jalan untuk melihat rincian nilai <code>WI_1</code>–<code>WI_6</code> (kebersihan, permukaan, penyeberangan, fasilitas, hambatan, dan akses disabilitas).
+              </p>
+              <div style="display:grid; grid-template-columns: 1fr auto; gap:7px;">
                 <input type="search" id="roadSearchInput" class="control-input" placeholder="Cari nama jalan..." aria-label="Cari nama segmen jalan" oninput="renderRoadList()" />
                 <select id="roadStatusFilter" class="control-select" style="width:auto;" aria-label="Filter status walkability" onchange="renderRoadList()">
                   <option value="ALL">Semua</option>
@@ -534,8 +565,11 @@
 
           <div id="view-metrik" class="tab-view" role="tabpanel" aria-labelledby="tab-metrik" hidden>
             <div class="card" style="margin-bottom:12px;">
-              <div class="card-kicker">Diversity • Entropy Index (LUM)</div>
-              <div class="card-title" style="margin-top:4px;">Proporsi Penggunaan Lahan</div>
+              <div class="card-kicker">Keberagaman Fungsi Lahan (LUM)</div>
+              <div class="card-title" style="margin-top:4px;">Komposisi Penggunaan Lahan</div>
+              <p class="card-desc">
+                Semakin bervariasi fungsi lahan (permukiman, perdagangan/jasa, fasilitas, ruang terbuka) dalam jarak jalan kaki, potensi aktivitas kawasan TOD semakin hidup.
+              </p>
               <code class="formula-code">LUM = -[Pi × ln(Pi)] / ln(k)</code>
 
               <div style="margin-top:11px;">
@@ -567,8 +601,11 @@
             </div>
 
             <div class="card">
-              <div class="card-kicker">Density • Dasymetric (EPSG:32749)</div>
-              <div class="card-title" style="margin-top:4px;">Ringkasan Piksel GHSL</div>
+              <div class="card-kicker">Kepadatan Dasimetrik (GHSL)</div>
+              <div class="card-title" style="margin-top:4px;">Sebaran Kepadatan per Radius</div>
+              <p class="card-desc">
+                Menggambarkan sebaran kepadatan penduduk berdasarkan porsi bangunan (<code>Bi / Bs</code>) pada sistem koordinat EPSG:32749.
+              </p>
               <code class="formula-code">Pi = Ps × (Bi / Bs)</code>
               <table class="kv-table" style="margin-top:8px;">
                 <tbody>
@@ -577,6 +614,9 @@
                   <tr><td>Luas Kesesuaian (400 m / 800 m)</td><td>494.379,1 m² / 1.977.516,4 m²</td></tr>
                 </tbody>
               </table>
+              <div class="legend-note">
+                <strong>Catatan istilah:</strong> <em>Waiting to Walk</em> menunjukkan ruas yang mulai layak dilalui dengan penyesuaian ringan, sedangkan <em>Not Walkable</em> menandakan jalur pejalan kaki masih memiliki hambatan atau fasilitas yang belum memadai.
+              </div>
             </div>
           </div>
         </div>
@@ -585,7 +625,6 @@
   </div>
 
   <script>
-    // Kandidat path otomatis jika struktur folder export qgis2web bersarang atau berbeda
     const CANDIDATE_MAP_PATHS = [
       "./qgis2web_2026_12_16-02_30_04_257978/index.html",
       "./qgis2web_2026_12_16-02_30_04_257978/qgis2web_2026_12_16-02_30_04_257978/index.html",
@@ -595,8 +634,9 @@
 
     const ZONES = {
       primer: {
-        kicker: "Zona Primer • 0–400 m",
+        kicker: "Zona Primer • Radius 0–400 m",
         title: "Area Inti TOD Terminal Purabaya",
+        summary: "Berada dalam jarak jalan kaki terdekat dari terminal (sekitar 5 menit). Skor kesesuaian 51% (Sedang) dengan dukungan akses transportasi dan keberagaman fungsi lahan yang lebih dekat ke pusat simpul.",
         pill: { text: "51% • Sedang", cls: "pill-mid" },
         rows: [
           ["Luas Kawasan TOD", "494.379,109 m²"],
@@ -609,8 +649,9 @@
         ]
       },
       sekunder: {
-        kicker: "Zona Sekunder • 400–800 m",
+        kicker: "Zona Sekunder • Radius 400–800 m",
         title: "Area Penyangga (Waru & Gayungan)",
+        summary: "Mencakup area penyangga lebih luas hingga sekitar 10 menit berjalan kaki. Skor kesesuaian 47% (Rendah) menunjukkan perlunya perbaikan jalur pejalan kaki dan konektivitas antar-blok.",
         pill: { text: "47% • Rendah", cls: "pill-bad" },
         rows: [
           ["Luas Kawasan TOD", "1.977.516,430 m²"],
@@ -664,18 +705,21 @@
 
       for (const candidate of CANDIDATE_MAP_PATHS) {
         try {
-          const res = await fetch(candidate, { method: "HEAD" });
-          if (res.ok) {
-            setMapSource(candidate);
-            return;
+          const resp = await fetch(candidate, { method: "GET", cache: "no-store" });
+          if (resp.ok) {
+            const text = await resp.text();
+            if (!text.includes("<title>404") && text.toLowerCase().includes("<html")) {
+              setMapSource(candidate);
+              const customInp = document.getElementById("customMapPathInput");
+              if (customInp) customInp.value = candidate;
+              return;
+            }
           }
-        } catch (_) {
-          // Lanjut ke kandidat berikutnya
-        }
+        } catch (_) {}
       }
 
       setMapSource(CANDIDATE_MAP_PATHS[0]);
-      statusText.textContent = "File peta belum ditemukan di path standar";
+      statusText.textContent = "Peta belum ditemukan di path standar";
       statusDot.classList.add("warn");
       fallbackEl.classList.add("visible");
     }
@@ -684,7 +728,7 @@
       activeMapPath = url;
       fullMapLink.href = url;
       mapFrame.src = url;
-      statusText.textContent = `Memuat ${url}...`;
+      statusText.textContent = `Memuat peta (${url})...`;
       statusDot.classList.remove("warn");
     }
 
@@ -696,16 +740,6 @@
       setMapSource(normalized);
     }
 
-    
-    // Helper: setel path index.html di dalam folder qgis2web_2026_12_16-02_30_04_...
-    function useQgisFolderIndex() {
-      const target = "./qgis2web_2026_12_16-02_30_04_257978/index.html";
-      const inp = document.getElementById("customMapPathInput");
-      if (inp) inp.value = target;
-      fallbackEl.classList.remove("visible");
-      setMapSource(target);
-    }
-
     function reloadMap() {
       setMapSource(activeMapPath);
     }
@@ -715,9 +749,8 @@
         const doc = mapFrame.contentDocument;
         const bodyText = doc && doc.body ? doc.body.innerText.trim() : "";
 
-        // Deteksi halaman 404 GitHub Pages di dalam iframe
         if (bodyText.startsWith("404") || bodyText.includes("File not found")) {
-          statusText.textContent = "404: Path folder qgis2web tidak ditemukan";
+          statusText.textContent = "404: Path file peta tidak ditemukan";
           statusDot.classList.add("warn");
           fallbackEl.classList.add("visible");
           return;
@@ -725,7 +758,7 @@
 
         fallbackEl.classList.remove("visible");
         statusDot.classList.remove("warn");
-        statusText.textContent = "Peta QGIS2Web aktif • Klik fitur di peta";
+        statusText.textContent = "Peta aktif • Klik objek di peta atau pilih di panel kanan";
 
         if (doc) {
           doc.addEventListener("click", () => {
@@ -761,7 +794,7 @@
         }
       } catch (_) {
         fallbackEl.classList.remove("visible");
-        statusText.textContent = "Peta QGIS2Web dimuat";
+        statusText.textContent = "Peta dimuat";
       }
     });
 
@@ -770,20 +803,21 @@
       ROADS.forEach((r, idx) => {
         const opt = document.createElement("option");
         opt.value = `road:${idx}`;
-        opt.textContent = `${r.name} (${r.score})`;
+        opt.textContent = `Jalan: ${r.name} (Skor ${r.score})`;
         sel.appendChild(opt);
       });
     }
 
-    function setDetailCard({ kicker, title, pill, rows, rawText }) {
+    function setDetailCard({ kicker, title, summary, pill, rows, rawText }) {
       document.getElementById("detailKicker").textContent = kicker;
       document.getElementById("detailTitle").textContent = title;
+      document.getElementById("detailSummary").textContent = summary;
       document.getElementById("detailPillSlot").innerHTML = pill ? `<span class="pill ${pill.cls}">${pill.text}</span>` : "";
       document.querySelector("#detailTable tbody").innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
 
       const rawBox = document.getElementById("rawPopupBox");
       if (rawText) {
-        rawBox.textContent = `Atribut Popup QGIS2Web:
+        rawBox.textContent = `Informasi dari Peta:
 ${rawText}`;
         rawBox.classList.add("visible");
       } else {
@@ -797,17 +831,18 @@ ${rawText}`;
       document.querySelectorAll(".zone-btn").forEach(b => b.classList.remove("active"));
       document.getElementById("quickFeatureSelect").value = "overview";
       setDetailCard({
-        kicker: "Rekapitulasi TOD",
+        kicker: "Gambaran Umum",
         title: "Terminal Purabaya (Bungurasih)",
+        summary: "Kawasan inti (0–400 m) berada pada kategori Sedang (51%), sedangkan area penyangga (400–800 m) berada pada kategori Rendah (47%) karena kepadatan dan kenyamanan berjalan kaki di sebagian ruas masih perlu ditingkatkan.",
         pill: { text: "400m: 51% • 800m: 47%", cls: "pill-mid" },
         rows: [
-          ["Skor Akhir (400 m / 800 m)", "0,51 (51%) / 0,47 (47%)"],
-          ["Kategori Kesesuaian", "Sedang / Rendah"],
-          ["Density (400 m / 800 m)", "0,37 / 0,19"],
-          ["Design (400 m / 800 m)", "0,50 / 0,52"],
-          ["Diversity / LUM (400 m / 800 m)", "0,64 (0,6499) / 0,70 (0,7068)"],
-          ["Dasymetric Avg (Primer / Sekunder)", "0,531 / 0,612"],
-          ["Walkability Avg (20 Ruas)", "34,70 (95% Not Walkable)"]
+          ["Skor Kesesuaian (400 m / 800 m)", "0,51 (51%) / 0,47 (47%)"],
+          ["Tingkat Kesiapan TOD", "Sedang / Rendah"],
+          ["Kepadatan / Density (400 m / 800 m)", "0,37 / 0,19"],
+          ["Rancangan & Jalur / Design (400 m / 800 m)", "0,50 / 0,52"],
+          ["Keberagaman Lahan / LUM (400 m / 800 m)", "0,64 (0,6499) / 0,70 (0,7068)"],
+          ["Rata-rata Kepadatan Dasimetrik", "0,531 / 0,612"],
+          ["Rata-rata Walkability (20 Jalan)", "34,70 (19 dari 20 Not Walkable)"]
         ],
         rawText
       });
@@ -822,7 +857,14 @@ ${rawText}`;
       const btn = document.getElementById(`btn-${zoneKey}`);
       if (btn) btn.classList.add("active");
       document.getElementById("quickFeatureSelect").value = `zone:${zoneKey}`;
-      setDetailCard({ kicker: z.kicker, title: z.title, pill: z.pill, rows: z.rows, rawText });
+      setDetailCard({
+        kicker: z.kicker,
+        title: z.title,
+        summary: z.summary,
+        pill: z.pill,
+        rows: z.rows,
+        rawText
+      });
       renderRoadList();
     }
 
@@ -832,9 +874,13 @@ ${rawText}`;
       selectedRoadIndex = Number(idx);
       document.querySelectorAll(".zone-btn").forEach(b => b.classList.remove("active"));
       document.getElementById("quickFeatureSelect").value = `road:${selectedRoadIndex}`;
+      const roadNote = road.status === "Waiting to Walk"
+        ? "Ruas ini memiliki skor tertinggi di antara ruas yang dinilai, namun fasilitas pendukung dan akses disabilitas masih dapat ditingkatkan."
+        : "Ruas ini masih tergolong Not Walkable, terutama pada aspek fasilitas pejalan kaki, penyeberangan, atau akses disabilitas.";
       setDetailCard({
-        kicker: "Segmen Jalan • Walkability",
+        kicker: "Detail Ruas Jalan",
         title: road.name,
+        summary: roadNote,
         pill: { text: `${road.status} (${road.score})`, cls: road.cls },
         rows: [
           ["WI_1 (Perawatan & Kebersihan)", road.wi1],
@@ -844,7 +890,7 @@ ${rawText}`;
           ["WI_5 (Hambatan Jalur)", road.wi5],
           ["WI_6 (Akses Disabilitas)", road.wi6],
           ["Rata-rata Subvariabel", road.avg],
-          ["Final Score Walkability", road.score]
+          ["Skor Walkability", road.score]
         ],
         rawText
       });
@@ -870,7 +916,7 @@ ${rawText}`;
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div style="font-size:12px; color:#94a3b8; padding:8px 0;">Tidak ada segmen jalan yang cocok.</div>`;
+        container.innerHTML = `<div style="font-size:12px; color:#94a3b8; padding:8px 0;">Tidak ada nama jalan yang cocok.</div>`;
         return;
       }
 
@@ -880,7 +926,7 @@ ${rawText}`;
           <button type="button" class="road-item ${isSel ? "selected" : ""}" onclick="selectRoad(${item.idx}); switchPanelTab('fitur');">
             <div>
               <div class="road-item-name">${item.name}</div>
-              <div class="road-item-meta">${item.status} • Avg ${item.avg}</div>
+              <div class="road-item-meta">${item.status} • Rata-rata ${item.avg}</div>
             </div>
             <div class="road-item-score">${item.score}</div>
           </button>
@@ -898,51 +944,6 @@ ${rawText}`;
     populateSelectOptions();
     renderRoadList();
     resolveWorkingMapPath();
-
-    // Tambahan diagnostik path & struktur folder qgis2web
-    async function inspectMapAvailability() {
-      const statusBox = document.getElementById("mapStatusText");
-      const dotBox = document.getElementById("statusDot");
-      const fbBox = document.getElementById("mapFallback");
-      const customInp = document.getElementById("customMapPathInput");
-
-      if (window.location.protocol === "file:") {
-        statusBox.textContent = "Mode file:// — pastikan folder qgis2web satu direktori dengan index.html";
-        return;
-      }
-
-      const extraCandidates = [
-        ...CANDIDATE_MAP_PATHS,
-        "./qgis2web_2026_12_16-02_30_04_257978/index.html",
-        "./qgis2web_2026_12_16-02_30_04_257978/qgis2web_2026_12_16-02_30_04_257978/index.html",
-        "./TOD_3D_Terminal_Purabaya/index.html",
-        "./docs/qgis2web_2026_12_16-02_30_04_257978/index.html"
-      ];
-
-      const uniqueCandidates = [...new Set(extraCandidates)];
-      for (const path of uniqueCandidates) {
-        try {
-          const resp = await fetch(path, { method: "GET", cache: "no-store" });
-          if (resp.ok) {
-            const text = await resp.text();
-            if (!text.includes("<title>404") && text.toLowerCase().includes("<html")) {
-              setMapSource(path);
-              if (customInp) customInp.value = path;
-              return;
-            }
-          }
-        } catch (_) {}
-      }
-
-      dotBox.classList.add("warn");
-      statusBox.textContent = "Peta belum terbaca (404) — cek path folder qgis2web di GitHub";
-      fbBox.classList.add("visible");
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      setTimeout(inspectMapAvailability, 150);
-    });
-
   </script>
 </body>
 </html>
