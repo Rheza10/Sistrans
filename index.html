@@ -18,8 +18,6 @@
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-2: #0284c7;
-      --gold: #fbbf24;
       --ok: #10b981;
       --warn: #f59e0b;
       --bad: #f43f5e;
@@ -29,11 +27,7 @@
       --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       height: 100%;
@@ -43,26 +37,9 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Aksesibilitas fokus papan ketik */
     :focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
-    }
-
-    .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: var(--accent);
-      color: #061220;
-      font-weight: 700;
-      padding: 10px 16px;
-      z-index: 200;
-      border-radius: 0 0 8px 0;
-      text-decoration: none;
-    }
-    .skip-link:focus {
-      left: 0;
     }
 
     .app-shell {
@@ -73,7 +50,6 @@
       overflow: hidden;
     }
 
-    /* Topbar */
     header.topbar {
       height: 58px;
       padding: 0 18px;
@@ -88,12 +64,7 @@
       z-index: 40;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
 
     .brand-badge {
       width: 36px;
@@ -110,33 +81,11 @@
       flex-shrink: 0;
     }
 
-    .brand-text {
-      min-width: 0;
-    }
+    .brand-text { min-width: 0; }
+    .brand-title { font-size: 14px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .brand-title {
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .btn {
       display: inline-flex;
@@ -152,17 +101,10 @@
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .btn:hover {
-      background: var(--bg-elevated);
-      border-color: var(--border-strong);
-    }
-
-    .btn:active {
-      transform: translateY(1px);
-    }
+    .btn:hover { background: var(--bg-elevated); border-color: var(--border-strong); }
 
     .btn-primary {
       background: linear-gradient(135deg, #0284c7, #0369a1);
@@ -170,15 +112,8 @@
       color: #ffffff;
     }
 
-    .btn-primary:hover {
-      background: linear-gradient(135deg, #0ea5e9, #0284c7);
-    }
+    .btn-primary:hover { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
 
-    .btn-mobile-drawer {
-      display: none;
-    }
-
-    /* Main Workspace */
     .workspace {
       flex: 1;
       display: grid;
@@ -187,12 +122,11 @@
       position: relative;
     }
 
-    /* Map Stage */
     .map-stage {
       position: relative;
       width: 100%;
       height: 100%;
-      background: #dbeafe;
+      background: #0f172a;
       overflow: hidden;
     }
 
@@ -209,7 +143,7 @@
       top: 12px;
       left: 12px;
       z-index: 15;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.9);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(148, 163, 184, 0.25);
       color: #e2e8f0;
@@ -231,56 +165,53 @@
       box-shadow: 0 0 8px var(--ok);
     }
 
-    /* Fallback / Warning Overlay when local file:// blocks cross-frame or path is missing */
+    .status-dot.warn {
+      background: var(--warn);
+      box-shadow: 0 0 8px var(--warn);
+    }
+
     .map-fallback {
       position: absolute;
       inset: 0;
-      background: rgba(9, 13, 22, 0.92);
+      background: rgba(9, 13, 22, 0.94);
       backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
       z-index: 25;
+      overflow-y: auto;
     }
 
-    .map-fallback.visible {
-      display: flex;
-    }
+    .map-fallback.visible { display: flex; }
 
     .fallback-box {
-      max-width: 480px;
+      max-width: 520px;
       width: 100%;
       background: var(--bg-panel);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
-      padding: 22px;
+      padding: 20px;
       box-shadow: var(--shadow);
     }
 
-    .fallback-box h2 {
-      font-size: 16px;
-      margin-bottom: 8px;
-      color: #ffffff;
-    }
-
-    .fallback-box p {
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.55;
-      margin-bottom: 14px;
-    }
-
+    .fallback-box h2 { font-size: 16px; margin-bottom: 8px; color: #ffffff; }
+    .fallback-box p { font-size: 12.5px; color: var(--text-muted); line-height: 1.55; margin-bottom: 12px; }
     .fallback-box code {
       font-family: "JetBrains Mono", monospace;
-      font-size: 11.5px;
+      font-size: 11px;
       background: var(--bg-dark);
       color: var(--accent);
       padding: 2px 6px;
       border-radius: 4px;
     }
 
-    /* Inspector Panel */
+    .path-tester {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
     aside.inspector {
       background: var(--bg-panel);
       border-left: 1px solid var(--border);
@@ -308,14 +239,9 @@
       font-weight: 700;
       padding: 12px 8px;
       cursor: pointer;
-      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
-    .panel-tab:hover {
-      color: var(--text-main);
-      background: rgba(255, 255, 255, 0.03);
-    }
-
+    .panel-tab:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.03); }
     .panel-tab[aria-selected="true"] {
       color: var(--accent);
       border-bottom-color: var(--accent);
@@ -331,15 +257,9 @@
       gap: 12px;
     }
 
-    .tab-view[hidden] {
-      display: none;
-    }
+    .tab-view[hidden] { display: none; }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 9px;
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
 
     .kpi-card {
       background: var(--bg-card);
@@ -348,26 +268,9 @@
       padding: 11px 12px;
     }
 
-    .kpi-label {
-      font-size: 10.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
-    .kpi-val {
-      font-size: 18px;
-      font-weight: 800;
-      margin-top: 3px;
-      color: #ffffff;
-    }
-
-    .kpi-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    .kpi-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700; }
+    .kpi-val { font-size: 18px; font-weight: 800; margin-top: 3px; color: #ffffff; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
     .card {
       background: var(--bg-card);
@@ -376,63 +279,15 @@
       padding: 13px;
     }
 
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .card-kicker { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 700; }
+    .card-title { font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 6px; }
 
-    .card-kicker {
-      font-size: 10.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      font-weight: 700;
-    }
+    .pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid transparent; }
+    .pill-bad { background: rgba(244, 63, 94, 0.16); color: #fda4af; border-color: rgba(244, 63, 94, 0.45); }
+    .pill-mid { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
 
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #ffffff;
-      margin-bottom: 6px;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      border: 1px solid transparent;
-    }
-
-    .pill-bad {
-      background: rgba(244, 63, 94, 0.16);
-      color: #fda4af;
-      border-color: rgba(244, 63, 94, 0.45);
-    }
-
-    .pill-mid {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.45);
-    }
-
-    .pill-ok {
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.45);
-    }
-
-    .quick-zones {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+    .quick-zones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
 
     .zone-btn {
       background: var(--bg-elevated);
@@ -443,40 +298,15 @@
       color: var(--text-main);
       cursor: pointer;
       font-family: inherit;
-      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
-    .zone-btn:hover,
-    .zone-btn.active {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.12);
-    }
+    .zone-btn:hover, .zone-btn.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .zone-btn strong { display: block; font-size: 12px; font-weight: 700; }
+    .zone-btn span { display: block; font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
-    .zone-btn strong {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-    }
+    .field-label { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
 
-    .zone-btn span {
-      display: block;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    select.control-select,
-    input.control-input {
+    select.control-select, input.control-input {
       width: 100%;
       background: var(--bg-dark);
       color: var(--text-main);
@@ -487,37 +317,11 @@
       font-size: 12.5px;
     }
 
-    select.control-select:focus,
-    input.control-input:focus {
-      border-color: var(--accent);
-    }
-
-    table.kv-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-
-    table.kv-table tr:not(:last-child) td {
-      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
-    }
-
-    table.kv-table td {
-      padding: 6px 2px;
-      vertical-align: top;
-    }
-
-    table.kv-table td:first-child {
-      color: var(--text-muted);
-      padding-right: 10px;
-    }
-
-    table.kv-table td:last-child {
-      text-align: right;
-      font-weight: 600;
-      color: #f1f5f9;
-      font-variant-numeric: tabular-nums;
-    }
+    table.kv-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.kv-table tr:not(:last-child) td { border-bottom: 1px solid rgba(148, 163, 184, 0.1); }
+    table.kv-table td { padding: 6px 2px; vertical-align: top; }
+    table.kv-table td:first-child { color: var(--text-muted); padding-right: 10px; }
+    table.kv-table td:last-child { text-align: right; font-weight: 600; color: #f1f5f9; font-variant-numeric: tabular-nums; }
 
     .raw-popup-box {
       margin-top: 10px;
@@ -533,19 +337,9 @@
       display: none;
     }
 
-    .raw-popup-box.visible {
-      display: block;
-    }
+    .raw-popup-box.visible { display: block; }
 
-    .road-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 10px;
-      max-height: 340px;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
+    .road-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; max-height: 340px; overflow-y: auto; padding-right: 2px; }
 
     .road-item {
       display: flex;
@@ -561,59 +355,18 @@
       width: 100%;
       color: var(--text-main);
       font-family: inherit;
-      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
-    .road-item:hover,
-    .road-item.selected {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.08);
-    }
+    .road-item:hover, .road-item.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
+    .road-item-name { font-size: 12px; font-weight: 600; }
+    .road-item-meta { font-size: 11px; color: var(--text-muted); }
+    .road-item-score { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-    .road-item-name {
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .road-item-meta {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .road-item-score {
-      font-size: 12px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .bar-row {
-      margin-bottom: 9px;
-    }
-
-    .bar-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11.5px;
-      margin-bottom: 3px;
-    }
-
-    .bar-track {
-      height: 7px;
-      background: var(--bg-dark);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #0284c7, #38bdf8);
-      border-radius: 999px;
-    }
-
-    .bar-fill.alt {
-      background: linear-gradient(90deg, #059669, #34d399);
-    }
+    .bar-row { margin-bottom: 9px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 3px; }
+    .bar-track { height: 7px; background: var(--bg-dark); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); border-radius: 999px; }
+    .bar-fill.alt { background: linear-gradient(90deg, #059669, #34d399); }
 
     .formula-code {
       font-family: "JetBrains Mono", monospace;
@@ -627,60 +380,17 @@
       display: block;
     }
 
-    /* Responsive Tablet & Mobile */
     @media (max-width: 960px) {
-      .app-shell {
-        height: auto;
-        min-height: 100vh;
-        overflow: visible;
-      }
-
-      .workspace {
-        grid-template-columns: 1fr;
-        height: auto;
-      }
-
-      .map-stage {
-        height: 62vh;
-        min-height: 380px;
-      }
-
-      aside.inspector {
-        border-left: 0;
-        border-top: 1px solid var(--border);
-        overflow: visible;
-      }
-
-      .panel-scroll {
-        overflow: visible;
-      }
-
-      .btn-mobile-drawer {
-        display: inline-flex;
-      }
-    }
-
-    @media (max-width: 560px) {
-      header.topbar {
-        padding: 0 12px;
-      }
-      .brand-sub {
-        display: none;
-      }
-      .btn-label-desktop {
-        display: none;
-      }
-      .kpi-grid {
-        grid-template-columns: 1fr 1fr;
-      }
+      .app-shell { height: auto; min-height: 100vh; overflow: visible; }
+      .workspace { grid-template-columns: 1fr; height: auto; }
+      .map-stage { height: 62vh; min-height: 380px; }
+      aside.inspector { border-left: 0; border-top: 1px solid var(--border); overflow: visible; }
+      .panel-scroll { overflow: visible; }
     }
   </style>
 </head>
 <body>
-  <a href="#inspectorPanel" class="skip-link">Langsung ke Panel Data TOD 3D</a>
-
   <div class="app-shell">
-    <!-- Header Utama -->
     <header class="topbar">
       <div class="brand">
         <div class="brand-badge" aria-hidden="true">TOD</div>
@@ -691,98 +401,66 @@
       </div>
 
       <div class="topbar-actions">
-        <button type="button" class="btn btn-mobile-drawer" onclick="focusInspector()" aria-label="Buka panel data">
-          Data TOD
-        </button>
-        <button type="button" class="btn" id="reloadMapBtn" onclick="reloadMap()" title="Muat ulang peta QGIS2Web">
-          <span>Muat Ulang</span>
-        </button>
-        <a
-          class="btn btn-primary"
-          href="./qgis2web_2026_12_16-02_30_04_257978/index.html"
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Buka peta QGIS2Web di tab baru"
-        >
+        <button type="button" class="btn" onclick="reloadMap()">Muat Ulang</button>
+        <a id="fullMapLink" class="btn btn-primary" href="./qgis2web_2026_12_16-02_30_04_257978/index.html" target="_blank" rel="noopener noreferrer">
           <span>Layar Penuh</span>
           <span aria-hidden="true">↗</span>
         </a>
       </div>
     </header>
 
-    <!-- Area Peta & Panel Inspektur -->
     <main class="workspace">
       <section class="map-stage" aria-label="Peta Interaktif QGIS2Web">
         <div class="map-status-pill" id="mapStatusPill" role="status" aria-live="polite">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span id="mapStatusText">Memuat peta QGIS2Web...</span>
+          <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+          <span id="mapStatusText">Memeriksa lokasi file peta QGIS2Web...</span>
         </div>
 
         <iframe
           id="qgisMapFrame"
           name="qgisMapFrame"
-          src="./qgis2web_2026_12_16-02_30_04_257978/index.html"
+          src=""
           title="Peta Interaktif Analisis TOD 3D Kawasan Terminal Purabaya (QGIS2Web)"
           allow="geolocation"
         ></iframe>
 
-        <!-- Fallback jika dibuka langsung lewat file:// atau path berbeda -->
         <div class="map-fallback" id="mapFallback" role="alert">
           <div class="fallback-box">
-            <h2>Peta QGIS2Web Belum Terbuka Otomatis</h2>
+            <h2>File Peta QGIS2Web Tidak Ditemukan di Path Bawaan (404)</h2>
             <p>
-              Pastikan folder <code>qgis2web_2026_12_16-02_30_04_257978</code> berada sejajar dengan file <code>index.html</code> ini, dan jalankan melalui web server (seperti <strong>GitHub Pages</strong> atau Live Server) agar skrip dapat membaca klik fitur di dalam peta.
+              Penyebab umum <strong>404</strong>: nama folder di GitHub kamu berbeda (misalnya ada spasi/huruf besar/kecil berbeda dari <code>qgis2web_2026_12_16-02_30_04_257978</code>) atau folder berada di dalam subfolder lain. Masukkan path folder/file <code>index.html</code> peta di bawah lalu klik <strong>Coba Path</strong>:
             </p>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" onclick="dismissFallback()">Tutup Peringatan</button>
-              <a class="btn" href="./qgis2web_2026_12_16-02_30_04_257978/index.html" target="_blank" rel="noopener noreferrer">
-                Buka File Peta Langsung ↗
-              </a>
+            <div class="path-tester">
+              <input
+                type="text"
+                id="customMapPathInput"
+                class="control-input"
+                value="./qgis2web_2026_12_16-02_30_04_257978/qgis2web_2026_12_16-02_30_04_257978/index.html"
+                aria-label="Path file index.html peta QGIS2Web"
+              />
+              <button type="button" class="btn btn-primary" onclick="tryCustomMapPath()">Coba Path</button>
             </div>
+            <p style="margin-bottom:0;">
+              <strong>Cek di GitHub:</strong> buka folder peta di repo <code>Sistrans</code>, pastikan file <code>index.html</code> ada di dalamnya, lalu salin URL relatifnya (contoh: <code>./nama_folder_kamu/index.html</code>).
+            </p>
           </div>
         </div>
       </section>
 
-      <!-- Panel Samping Interaktif -->
       <aside class="inspector" id="inspectorPanel" aria-label="Panel Informasi TOD 3D">
         <div class="panel-tabs" role="tablist" aria-label="Mode informasi">
-          <button
-            type="button"
-            role="tab"
-            id="tab-fitur"
-            class="panel-tab"
-            aria-selected="true"
-            aria-controls="view-fitur"
-            onclick="switchPanelTab('fitur')"
-          >
+          <button type="button" role="tab" id="tab-fitur" class="panel-tab" aria-selected="true" aria-controls="view-fitur" onclick="switchPanelTab('fitur')">
             Fitur &amp; Zona
           </button>
-          <button
-            type="button"
-            role="tab"
-            id="tab-jalan"
-            class="panel-tab"
-            aria-selected="false"
-            aria-controls="view-jalan"
-            onclick="switchPanelTab('jalan')"
-          >
+          <button type="button" role="tab" id="tab-jalan" class="panel-tab" aria-selected="false" aria-controls="view-jalan" onclick="switchPanelTab('jalan')">
             Jalan (20)
           </button>
-          <button
-            type="button"
-            role="tab"
-            id="tab-metrik"
-            class="panel-tab"
-            aria-selected="false"
-            aria-controls="view-metrik"
-            onclick="switchPanelTab('metrik')"
-          >
+          <button type="button" role="tab" id="tab-metrik" class="panel-tab" aria-selected="false" aria-controls="view-metrik" onclick="switchPanelTab('metrik')">
             Metrik 3D
           </button>
         </div>
 
         <div class="panel-scroll">
-          <!-- TAB 1: FITUR TERKLIK & ZONA -->
           <div id="view-fitur" class="tab-view" role="tabpanel" aria-labelledby="tab-fitur">
             <div class="kpi-grid" style="margin-bottom:12px;">
               <div class="kpi-card">
@@ -839,37 +517,21 @@
             </div>
           </div>
 
-          <!-- TAB 2: 20 SEGMEN JALAN WALKABILITY -->
           <div id="view-jalan" class="tab-view" role="tabpanel" aria-labelledby="tab-jalan" hidden>
             <div class="card">
               <div class="card-kicker">Design • Walkability Index (20 Ruas)</div>
               <div style="display:grid; grid-template-columns: 1fr auto; gap:7px; margin-top:8px;">
-                <input
-                  type="search"
-                  id="roadSearchInput"
-                  class="control-input"
-                  placeholder="Cari nama jalan..."
-                  aria-label="Cari nama segmen jalan"
-                  oninput="renderRoadList()"
-                />
-                <select
-                  id="roadStatusFilter"
-                  class="control-select"
-                  style="width:auto;"
-                  aria-label="Filter status walkability"
-                  onchange="renderRoadList()"
-                >
+                <input type="search" id="roadSearchInput" class="control-input" placeholder="Cari nama jalan..." aria-label="Cari nama segmen jalan" oninput="renderRoadList()" />
+                <select id="roadStatusFilter" class="control-select" style="width:auto;" aria-label="Filter status walkability" onchange="renderRoadList()">
                   <option value="ALL">Semua</option>
                   <option value="Waiting to Walk">Waiting</option>
                   <option value="Not Walkable">Not Walkable</option>
                 </select>
               </div>
-
               <div class="road-list" id="roadListContainer"></div>
             </div>
           </div>
 
-          <!-- TAB 3: METRIK DIVERSITY & DENSITY -->
           <div id="view-metrik" class="tab-view" role="tabpanel" aria-labelledby="tab-metrik" hidden>
             <div class="card" style="margin-bottom:12px;">
               <div class="card-kicker">Diversity • Entropy Index (LUM)</div>
@@ -923,9 +585,16 @@
   </div>
 
   <script>
+    // Kandidat path otomatis jika struktur folder export qgis2web bersarang atau berbeda
+    const CANDIDATE_MAP_PATHS = [
+      "./qgis2web_2026_12_16-02_30_04_257978/index.html",
+      "./qgis2web_2026_12_16-02_30_04_257978/qgis2web_2026_12_16-02_30_04_257978/index.html",
+      "./qgis2web/index.html",
+      "./map/index.html"
+    ];
+
     const ZONES = {
       primer: {
-        id: "primer",
         kicker: "Zona Primer • 0–400 m",
         title: "Area Inti TOD Terminal Purabaya",
         pill: { text: "51% • Sedang", cls: "pill-mid" },
@@ -940,7 +609,6 @@
         ]
       },
       sekunder: {
-        id: "sekunder",
         kicker: "Zona Sekunder • 400–800 m",
         title: "Area Penyangga (Waru & Gayungan)",
         pill: { text: "47% • Rendah", cls: "pill-bad" },
@@ -979,7 +647,113 @@
       { name: "Jalan Brigjend Katamso", wi1: 1, wi2: 1, wi3: 1, wi4: 1, wi5: 1, wi6: 1, avg: "1,00", score: "13,67", status: "Not Walkable", cls: "pill-bad" }
     ];
 
+    let activeMapPath = CANDIDATE_MAP_PATHS[0];
     let selectedRoadIndex = null;
+
+    const mapFrame = document.getElementById("qgisMapFrame");
+    const statusText = document.getElementById("mapStatusText");
+    const statusDot = document.getElementById("statusDot");
+    const fallbackEl = document.getElementById("mapFallback");
+    const fullMapLink = document.getElementById("fullMapLink");
+
+    async function resolveWorkingMapPath() {
+      if (window.location.protocol === "file:") {
+        setMapSource(CANDIDATE_MAP_PATHS[0]);
+        return;
+      }
+
+      for (const candidate of CANDIDATE_MAP_PATHS) {
+        try {
+          const res = await fetch(candidate, { method: "HEAD" });
+          if (res.ok) {
+            setMapSource(candidate);
+            return;
+          }
+        } catch (_) {
+          // Lanjut ke kandidat berikutnya
+        }
+      }
+
+      setMapSource(CANDIDATE_MAP_PATHS[0]);
+      statusText.textContent = "File peta belum ditemukan di path standar";
+      statusDot.classList.add("warn");
+      fallbackEl.classList.add("visible");
+    }
+
+    function setMapSource(url) {
+      activeMapPath = url;
+      fullMapLink.href = url;
+      mapFrame.src = url;
+      statusText.textContent = `Memuat ${url}...`;
+      statusDot.classList.remove("warn");
+    }
+
+    function tryCustomMapPath() {
+      const val = (document.getElementById("customMapPathInput").value || "").trim();
+      if (!val) return;
+      const normalized = val.startsWith("./") || val.startsWith("/") || val.startsWith("http") ? val : `./${val}`;
+      fallbackEl.classList.remove("visible");
+      setMapSource(normalized);
+    }
+
+    function reloadMap() {
+      setMapSource(activeMapPath);
+    }
+
+    mapFrame.addEventListener("load", () => {
+      try {
+        const doc = mapFrame.contentDocument;
+        const bodyText = doc && doc.body ? doc.body.innerText.trim() : "";
+
+        // Deteksi halaman 404 GitHub Pages di dalam iframe
+        if (bodyText.startsWith("404") || bodyText.includes("File not found")) {
+          statusText.textContent = "404: Path folder qgis2web tidak ditemukan";
+          statusDot.classList.add("warn");
+          fallbackEl.classList.add("visible");
+          return;
+        }
+
+        fallbackEl.classList.remove("visible");
+        statusDot.classList.remove("warn");
+        statusText.textContent = "Peta QGIS2Web aktif • Klik fitur di peta";
+
+        if (doc) {
+          doc.addEventListener("click", () => {
+            setTimeout(() => {
+              const popup = doc.querySelector(".leaflet-popup-content, .ol-popup-content");
+              const popupText = popup ? popup.innerText.trim() : "";
+              if (!popupText) return;
+
+              const lower = popupText.toLowerCase();
+              const foundRoadIdx = ROADS.findIndex(r => lower.includes(r.name.toLowerCase()));
+              if (foundRoadIdx !== -1) {
+                selectRoad(foundRoadIdx, popupText);
+                switchPanelTab("fitur");
+                return;
+              }
+
+              if (/ 400 /.test(popupText) && !/ 800 /.test(popupText)) {
+                selectZone("primer", popupText);
+                switchPanelTab("fitur");
+                return;
+              }
+
+              if (/ 800 /.test(popupText)) {
+                selectZone("sekunder", popupText);
+                switchPanelTab("fitur");
+                return;
+              }
+
+              showOverview(popupText);
+              switchPanelTab("fitur");
+            }, 90);
+          });
+        }
+      } catch (_) {
+        fallbackEl.classList.remove("visible");
+        statusText.textContent = "Peta QGIS2Web dimuat";
+      }
+    });
 
     function populateSelectOptions() {
       const sel = document.getElementById("quickFeatureSelect");
@@ -994,18 +768,8 @@
     function setDetailCard({ kicker, title, pill, rows, rawText }) {
       document.getElementById("detailKicker").textContent = kicker;
       document.getElementById("detailTitle").textContent = title;
-
-      const pillSlot = document.getElementById("detailPillSlot");
-      if (pill) {
-        pillSlot.innerHTML = `<span class="pill ${pill.cls}">${pill.text}</span>`;
-      } else {
-        pillSlot.innerHTML = "";
-      }
-
-      const tbody = document.querySelector("#detailTable tbody");
-      tbody.innerHTML = rows
-        .map(([label, val]) => `<tr><td>${label}</td><td>${val}</td></tr>`)
-        .join("");
+      document.getElementById("detailPillSlot").innerHTML = pill ? `<span class="pill ${pill.cls}">${pill.text}</span>` : "";
+      document.querySelector("#detailTable tbody").innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
 
       const rawBox = document.getElementById("rawPopupBox");
       if (rawText) {
@@ -1048,13 +812,7 @@ ${rawText}`;
       const btn = document.getElementById(`btn-${zoneKey}`);
       if (btn) btn.classList.add("active");
       document.getElementById("quickFeatureSelect").value = `zone:${zoneKey}`;
-      setDetailCard({
-        kicker: z.kicker,
-        title: z.title,
-        pill: z.pill,
-        rows: z.rows,
-        rawText
-      });
+      setDetailCard({ kicker: z.kicker, title: z.title, pill: z.pill, rows: z.rows, rawText });
       renderRoadList();
     }
 
@@ -1106,121 +864,30 @@ ${rawText}`;
         return;
       }
 
-      container.innerHTML = filtered
-        .map(item => {
-          const isSel = item.idx === selectedRoadIndex;
-          return `
-            <button
-              type="button"
-              class="road-item ${isSel ? "selected" : ""}"
-              onclick="selectRoad(${item.idx}); switchPanelTab('fitur');"
-            >
-              <div>
-                <div class="road-item-name">${item.name}</div>
-                <div class="road-item-meta">${item.status} • Avg ${item.avg}</div>
-              </div>
-              <div class="road-item-score">${item.score}</div>
-            </button>
-          `;
-        })
-        .join("");
+      container.innerHTML = filtered.map(item => {
+        const isSel = item.idx === selectedRoadIndex;
+        return `
+          <button type="button" class="road-item ${isSel ? "selected" : ""}" onclick="selectRoad(${item.idx}); switchPanelTab('fitur');">
+            <div>
+              <div class="road-item-name">${item.name}</div>
+              <div class="road-item-meta">${item.status} • Avg ${item.avg}</div>
+            </div>
+            <div class="road-item-score">${item.score}</div>
+          </button>
+        `;
+      }).join("");
     }
 
     function switchPanelTab(tabName) {
-      const tabs = ["fitur", "jalan", "metrik"];
-      tabs.forEach(t => {
-        const tabBtn = document.getElementById(`tab-${t}`);
-        const viewEl = document.getElementById(`view-${t}`);
-        const active = t === tabName;
-        tabBtn.setAttribute("aria-selected", String(active));
-        viewEl.hidden = !active;
+      ["fitur", "jalan", "metrik"].forEach(t => {
+        document.getElementById(`tab-${t}`).setAttribute("aria-selected", String(t === tabName));
+        document.getElementById(`view-${t}`).hidden = t !== tabName;
       });
     }
 
-    function focusInspector() {
-      const panel = document.getElementById("inspectorPanel");
-      if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    function reloadMap() {
-      const frame = document.getElementById("qgisMapFrame");
-      const statusText = document.getElementById("mapStatusText");
-      statusText.textContent = "Memuat ulang peta...";
-      frame.src = frame.src;
-    }
-
-    function dismissFallback() {
-      document.getElementById("mapFallback").classList.remove("visible");
-    }
-
-    // Bind klik popup di dalam iframe QGIS2Web (Leaflet / OpenLayers)
-    const mapFrame = document.getElementById("qgisMapFrame");
-    const statusText = document.getElementById("mapStatusText");
-
-    mapFrame.addEventListener("load", () => {
-      statusText.textContent = "Peta QGIS2Web siap • Klik fitur di peta";
-      document.getElementById("mapFallback").classList.remove("visible");
-
-      try {
-        const doc = mapFrame.contentDocument;
-        if (!doc) return;
-
-        doc.addEventListener("click", () => {
-          setTimeout(() => {
-            const popup = doc.querySelector(".leaflet-popup-content, .ol-popup-content");
-            const popupText = popup ? popup.innerText.trim() : "";
-            if (!popupText) return;
-
-            const lower = popupText.toLowerCase();
-            const foundRoadIdx = ROADS.findIndex(r => lower.includes(r.name.toLowerCase()));
-            if (foundRoadIdx !== -1) {
-              selectRoad(foundRoadIdx, popupText);
-              switchPanelTab("fitur");
-              return;
-            }
-
-            if (/ 400 /.test(popupText) && !/ 800 /.test(popupText)) {
-              selectZone("primer", popupText);
-              switchPanelTab("fitur");
-              return;
-            }
-
-            if (/ 800 /.test(popupText)) {
-              selectZone("sekunder", popupText);
-              switchPanelTab("fitur");
-              return;
-            }
-
-            showOverview(popupText);
-            switchPanelTab("fitur");
-          }, 90);
-        });
-      } catch (_) {
-        // Jika protokol file:// membatasi akses lintas dokumen
-      }
-    });
-
-    mapFrame.addEventListener("error", () => {
-      statusText.textContent = "Gagal memuat peta QGIS2Web";
-      document.getElementById("mapFallback").classList.add("visible");
-    });
-
-    // Tampilkan panduan fallback jika setelah 3 detik di file:// iframe tidak dapat diakses
-    setTimeout(() => {
-      if (window.location.protocol === "file:") {
-        try {
-          const d = mapFrame.contentDocument;
-          if (!d || !d.body || d.body.innerHTML.trim() === "") {
-            document.getElementById("mapFallback").classList.add("visible");
-          }
-        } catch (_) {
-          // Biarkan pengguna tetap melihat peta atau klik Layar Penuh
-        }
-      }
-    }, 3000);
-
     populateSelectOptions();
     renderRoadList();
+    resolveWorkingMapPath();
   </script>
 </body>
 </html>
