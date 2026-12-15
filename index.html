@@ -45,7 +45,6 @@
       outline-offset: 2px;
     }
 
-    /* Navigasi atas bergaya showcase / laporan interaktif */
     header.site-nav {
       position: sticky;
       top: 0;
@@ -137,7 +136,6 @@
     .section-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
     .section-lead { font-size: 14px; color: var(--text-sub); max-width: 78ch; margin-bottom: 22px; }
 
-    /* Bagian Pendahuluan */
     .hero-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
@@ -189,7 +187,6 @@
     .outcome-score { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .outcome-desc { font-size: 12.5px; color: var(--text-muted); }
 
-    /* Ringkasan Data & Alur Analisis */
     .three-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 
     .info-card {
@@ -217,7 +214,6 @@
       margin-top: 8px;
     }
 
-    /* Explorer Peta & Hasil Analisis (seperti tangkapan layar yang dikirim) */
     .explorer-shell {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -391,7 +387,7 @@
     .zone-btn strong { display: block; font-size: 12px; }
     .zone-btn span { display: block; font-size: 11px; color: var(--text-muted); }
 
-    select.ctrl, input.ctrl {
+    select.ctrl, input.ctrl, textarea.ctrl {
       width: 100%;
       background: var(--bg-page);
       color: var(--text-main);
@@ -447,7 +443,6 @@
     .road-btn .r-meta { font-size: 11px; color: var(--text-muted); }
     .road-btn .r-score { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-    /* Tabel Hasil Laporan & Rekomendasi */
     .table-wrap { overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); }
     table.report-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     table.report-table th, table.report-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.12); }
@@ -488,7 +483,6 @@
   </header>
 
   <main>
-    <!-- 1. PENDAHULUAN -->
     <section id="pendahuluan" class="page-section">
       <div class="container">
         <div class="hero-grid">
@@ -544,7 +538,6 @@
       </div>
     </section>
 
-    <!-- 2. DATA & ALUR ANALISIS -->
     <section id="data-metode" class="page-section" style="background: var(--bg-section);">
       <div class="container">
         <div class="section-kicker">Data &amp; Metodologi</div>
@@ -596,13 +589,12 @@
       </div>
     </section>
 
-    <!-- 3. PETA INTERAKTIF (QGIS2WEB + GOOGLE MAPS/3D + PEMBACA ATRIBUT TABEL/LAPORAN) -->
     <section id="peta-interaktif" class="page-section">
       <div class="container">
         <div class="section-kicker">Eksplorasi Spasial &amp; Atribut</div>
         <h2 class="section-title">Peta Interaktif &amp; Pembaca Hasil Analisis</h2>
         <p class="section-lead">
-          Beralihlah antara <strong>Peta QGIS2Web</strong> dan <strong>Peta Google (3D / Satelit / Peta)</strong>, klik fitur di peta atau pilih zona/jalan di panel kanan, dan muat file tabel/laporan (<code>.csv</code>, <code>.geojson</code>, <code>.json</code>, atau <code>.txt</code>) untuk membaca data atribut secara langsung.
+          Beralihlah antara <strong>Peta QGIS2Web</strong> dan <strong>Peta Google (Satelit / Konteks Kawasan)</strong>, klik fitur di peta atau pilih zona/jalan di panel kanan, dan muat file tabel/laporan (<code>.csv</code>, <code>.geojson</code>, <code>.json</code>, atau <code>.txt</code>) untuk membaca data atribut secara langsung.
         </p>
 
         <div class="explorer-shell">
@@ -676,7 +668,6 @@
               </div>
 
               <div class="inspector-body">
-                <!-- TAB 1: ATRIBUT & ZONA -->
                 <div id="panelAtribut" class="tab-panel" role="tabpanel" aria-labelledby="tabAtribut">
                   <div class="mini-kpis" style="margin-bottom:10px;">
                     <div class="mini-kpi">
@@ -734,7 +725,6 @@
                   </div>
                 </div>
 
-                <!-- TAB 2: JALAN (20) -->
                 <div id="panelJalan" class="tab-panel" role="tabpanel" aria-labelledby="tabJalan" hidden>
                   <div class="panel-card">
                     <div class="panel-kicker">Walkability Index • 20 Ruas Jalan</div>
@@ -750,7 +740,6 @@
                   </div>
                 </div>
 
-                <!-- TAB 3: PEMBACA TABEL / LAPORAN -->
                 <div id="panelLaporan" class="tab-panel" role="tabpanel" aria-labelledby="tabLaporan" hidden>
                   <div class="panel-card">
                     <div class="panel-kicker">Pembaca Tabel Atribut &amp; Laporan</div>
@@ -777,7 +766,6 @@
       </div>
     </section>
 
-    <!-- 4. HASIL AKHIR & REKOMENDASI -->
     <section id="hasil-laporan" class="page-section" style="background: var(--bg-section);">
       <div class="container">
         <div class="section-kicker">Hasil Akhir &amp; Kesimpulan</div>
@@ -936,9 +924,6 @@
       }
 
       setQgisSrc(CANDIDATE_QGIS_PATHS[0]);
-      mapDot.classList.add("warn");
-      mapStatusLabel.textContent = "File peta QGIS2Web belum ditemukan di path standar";
-      mapFallbackBox.classList.add("visible");
     }
 
     function setQgisSrc(url) {
@@ -1052,8 +1037,7 @@
 
       const logEl = document.getElementById("popupLogBox");
       if (rawText) {
-        logEl.textContent = `Atribut Terbaca dari Peta:
-${rawText}`;
+        logEl.textContent = `Atribut Terbaca dari Peta:\n${rawText}`;
         logEl.classList.add("visible");
       } else {
         logEl.textContent = "";
@@ -1161,7 +1145,6 @@ ${rawText}`;
       });
     }
 
-    // Pembaca tabel CSV / GeoJSON / JSON / ringkasan laporan
     function handleReportFileUpload(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -1179,8 +1162,7 @@ ${rawText}`;
         "Zona,Luas_m2,Skor_Akhir,Kategori,Density,Design,LUM",
         "Zona Primer (0-400 m),494379.109,0.51,Sedang,0.37,0.50,0.6499",
         "Zona Sekunder (400-800 m),1977516.430,0.47,Rendah,0.19,0.52,0.7068"
-      ].join("
-");
+      ].join("\n");
       document.getElementById("reportPasteArea").value = sample;
       renderParsedContent(sample, "rekap_tod_purabaya.csv");
     }
@@ -1192,8 +1174,7 @@ ${rawText}`;
         "- Radius 400 m: Skor 0,51 (51% - Sedang), Density 0,37, Design 0,50, LUM 0,6499",
         "- Radius 800 m: Skor 0,47 (47% - Rendah), Density 0,19, Design 0,52, LUM 0,7068",
         "- Walkability 20 ruas: Rata-rata 34,70 (1 Waiting to Walk, 19 Not Walkable)"
-      ].join("
-");
+      ].join("\n");
       document.getElementById("reportPasteArea").value = sample;
       renderParsedContent(sample, "ringkasan_laporan.txt");
     }
@@ -1211,7 +1192,6 @@ ${rawText}`;
         return;
       }
 
-      // Coba baca format GeoJSON / JSON jika diawali { atau [
       if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
         try {
           const parsed = JSON.parse(trimmed);
@@ -1227,11 +1207,8 @@ ${rawText}`;
         } catch (_) {}
       }
 
-      // Coba baca format CSV / TSV (baris dipisah koma atau tab)
-      const lines = trimmed.split(/
-?
-/).filter(l => l.trim().length > 0);
-      const delim = lines[0].includes("	") ? "	" : (lines[0].includes(",") ? "," : null);
+      const lines = trimmed.split(/\r?\n/).filter(l => l.trim().length > 0);
+      const delim = lines[0].includes("\t") ? "\t" : (lines[0].includes(",") ? "," : null);
       if (delim && lines.length >= 2) {
         const headers = lines[0].split(delim).map(h => h.trim());
         const dataRows = lines.slice(1, 21).map(line => line.split(delim).map(cell => cell.trim()));
@@ -1241,7 +1218,6 @@ ${rawText}`;
         return;
       }
 
-      // Fallback: tampilkan ringkasan teks laporan
       out.innerHTML = `<div style="margin-bottom:6px; font-weight:700; color:var(--accent);">Catatan Laporan: ${escapeHtml(sourceLabel)}</div><pre style="white-space:pre-wrap; background:var(--bg-page); padding:8px; border-radius:6px; border:1px solid var(--border); font-family:'JetBrains Mono',monospace; font-size:11px;">${escapeHtml(trimmed)}</pre>`;
     }
 
