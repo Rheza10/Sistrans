@@ -696,6 +696,16 @@
       setMapSource(normalized);
     }
 
+    
+    // Helper: setel path index.html di dalam folder qgis2web_2026_12_16-02_30_04_...
+    function useQgisFolderIndex() {
+      const target = "./qgis2web_2026_12_16-02_30_04_257978/index.html";
+      const inp = document.getElementById("customMapPathInput");
+      if (inp) inp.value = target;
+      fallbackEl.classList.remove("visible");
+      setMapSource(target);
+    }
+
     function reloadMap() {
       setMapSource(activeMapPath);
     }
@@ -888,6 +898,51 @@ ${rawText}`;
     populateSelectOptions();
     renderRoadList();
     resolveWorkingMapPath();
+
+    // Tambahan diagnostik path & struktur folder qgis2web
+    async function inspectMapAvailability() {
+      const statusBox = document.getElementById("mapStatusText");
+      const dotBox = document.getElementById("statusDot");
+      const fbBox = document.getElementById("mapFallback");
+      const customInp = document.getElementById("customMapPathInput");
+
+      if (window.location.protocol === "file:") {
+        statusBox.textContent = "Mode file:// — pastikan folder qgis2web satu direktori dengan index.html";
+        return;
+      }
+
+      const extraCandidates = [
+        ...CANDIDATE_MAP_PATHS,
+        "./qgis2web_2026_12_16-02_30_04_257978/index.html",
+        "./qgis2web_2026_12_16-02_30_04_257978/qgis2web_2026_12_16-02_30_04_257978/index.html",
+        "./TOD_3D_Terminal_Purabaya/index.html",
+        "./docs/qgis2web_2026_12_16-02_30_04_257978/index.html"
+      ];
+
+      const uniqueCandidates = [...new Set(extraCandidates)];
+      for (const path of uniqueCandidates) {
+        try {
+          const resp = await fetch(path, { method: "GET", cache: "no-store" });
+          if (resp.ok) {
+            const text = await resp.text();
+            if (!text.includes("<title>404") && text.toLowerCase().includes("<html")) {
+              setMapSource(path);
+              if (customInp) customInp.value = path;
+              return;
+            }
+          }
+        } catch (_) {}
+      }
+
+      dotBox.classList.add("warn");
+      statusBox.textContent = "Peta belum terbaca (404) — cek path folder qgis2web di GitHub";
+      fbBox.classList.add("visible");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      setTimeout(inspectMapAvailability, 150);
+    });
+
   </script>
 </body>
 </html>
